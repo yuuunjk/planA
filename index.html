@@ -603,7 +603,8 @@ function todayHTML(){
   + '<div class="bodyt">'
   +   '<section class="col-list scroll">'
   +     '<div class="sec-head"><h2>오늘 공부할 목록</h2>'
-  +       '<button class="btn-add" data-act="add-task" data-date="' + curDate + '"><b>+</b>추가</button></div>'
+  +       (day.tasks.length ? '<button class="btn-add" data-act="add-task" data-date="' + curDate + '"><b>+</b>추가</button>' : '')
+  +       '</div>'
   +     list
   +   '</section>'
   +   '<aside class="col-side scroll">'
