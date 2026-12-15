@@ -87,17 +87,20 @@ svg{display:block;flex:none}
 /* ── 본문 ── */
 .main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:28px 44px 0 40px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex:none}
-.goal{display:flex;align-items:center;gap:9px;min-height:21px;flex-wrap:wrap}
-.goal .name{font-size:13.5px;color:var(--ink-2);letter-spacing:-0.006em}
+.goal{display:flex;align-items:center;gap:6px 16px;min-height:21px;flex-wrap:wrap}
+.goal .g{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.goal .name{font-size:13.5px;color:var(--ink-2);letter-spacing:-0.006em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
 .goal .none{font-size:13px;color:var(--ink-3)}
 .goal .link{font-size:12px;color:var(--sage);border-bottom:1px solid rgba(111,136,120,.38);padding-bottom:1px;margin-left:2px}
 .dday{font-size:11px;line-height:1;font-weight:700;color:#FCFDFD;background:var(--slate);border-radius:4px;padding:4px 6px 5px;letter-spacing:.02em}
 .dday.dday0{background:var(--sage)}
 .title{margin-top:9px;font-size:26px;font-weight:700;letter-spacing:-0.03em;line-height:1.15}
-.navday{display:flex;align-items:center;gap:2px;padding-top:4px}
+.motto{margin-top:11px;font-size:13.5px;font-weight:700;color:var(--slate);letter-spacing:-0.006em;line-height:1.45;display:flex;align-items:baseline;gap:7px}
+.motto:before{content:"";width:14px;height:1px;background:rgba(67,86,106,.35);flex:none;transform:translateY(-3px)}
+.navday{display:flex;align-items:center;gap:2px;padding-top:4px;flex:none}
 .nav-b{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--ink-3);font-size:15px;line-height:1}
 .nav-b:hover{color:var(--ink);background:rgba(67,86,106,.05)}
-.nav-t{height:28px;padding:0 9px;border-radius:7px;font-size:12.5px;color:var(--ink-3);letter-spacing:-0.01em}
+.nav-t{height:28px;padding:0 9px;border-radius:7px;font-size:12.5px;color:var(--ink-3);letter-spacing:-0.01em;white-space:nowrap}
 .nav-t:hover{color:var(--ink)}
 .nav-t.on{color:var(--slate);font-weight:700}
 .hr{height:1px;background:var(--line);margin-top:18px;flex:none}
@@ -185,6 +188,18 @@ svg{display:block;flex:none}
 .fld input::placeholder{color:#B6BCC1}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-height:36px}
 .dday-prev{margin-top:13px;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px;min-height:20px}
+/* 시험 목표 3개 편집 줄 */
+.goals{margin-top:18px}
+.goals-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 58px 22px;gap:0 14px;font-size:11.5px;letter-spacing:.04em;color:var(--ink-3)}
+.grow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 58px 22px;gap:0 14px;align-items:center;margin-top:12px}
+.grow .fld>span{display:none}
+.grow .gprev{grid-column:3;display:flex;align-items:center;min-height:19px}
+.grow .gprev .ph{font-size:12px;color:#B6BCC1}
+.grow .gdel{grid-column:4;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#C6CBC6;font-size:13px;line-height:1}
+.grow .gdel:hover{color:#9C5A52;background:rgba(156,90,82,.06)}
+.goal-add{margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:7px;background:#FFFFFF;color:var(--ink-2);font-size:12.5px}
+.goal-add:hover{border-color:#D7DBD4;color:var(--ink)}
+.goal-add .pl{width:15px;height:15px;border:1.2px dashed #C6CBC6;border-radius:4px;display:grid;place-items:center;font-size:11px;line-height:1;padding-bottom:1px;color:var(--ink-3)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 11px;border:1px solid var(--line);border-radius:99px;background:#FFFFFF;font-size:12.5px;color:var(--ink-2)}
 .chip .x{width:14px;height:14px;display:grid;place-items:center;color:#B6BCC1;font-size:12px;line-height:1}
@@ -288,6 +303,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .brand{display:none}
   .title{font-size:21px;margin-top:8px}
   .goal .name{font-size:13px}
+  .goal{gap:6px 12px}
+  .motto{margin-top:8px;font-size:12.5px}
   .dday{font-size:10.5px;padding:3px 6px 4px}
   .navday{padding-top:3px}
   .hr{margin-top:14px}
@@ -323,6 +340,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .wc{font-size:11px}
   .set-wrap{padding-bottom:96px}
   .row2{grid-template-columns:1fr;gap:14px}
+  .grow{grid-template-columns:minmax(0,1fr) auto 22px;grid-template-areas:"nm nm nm" "dt pv dl";gap:12px 10px;align-items:end}
+  .goals-head{display:none}
+  .grow-first .fld>span{display:block}
+  .grow .fld-nm{grid-area:nm}
+  .grow .fld-dt{grid-area:dt}
+  .grow .gprev{grid-column:auto;grid-area:pv;margin-bottom:9px}
+  .grow .gdel{grid-column:auto;grid-area:dl;margin-bottom:8px}
+  .goal .name{max-width:120px}
   .set-sec{padding:22px 0 20px}
   .md-h{padding:19px 20px 14px}
   .md-body{padding:14px 20px 16px}
@@ -420,7 +445,24 @@ function ddayText(dateStr){
 
 /* ── 상태 ────────────────────────────────────── */
 function blankState(){
-  return { v:1, goal:{ name:'', date:'', updatedAt:0 }, subjects:[], subjectsUpdatedAt:0, days:{} };
+  return { v:1, goals:[], goalsUpdatedAt:0, motto:'', mottoUpdatedAt:0,
+           subjects:[], subjectsUpdatedAt:0, days:{} };
+}
+function normGoal(g){
+  if(!g || typeof g !== 'object') return null;
+  var name = String(g.name || '').trim().slice(0,24);
+  var date = String(g.date || '').trim().slice(0,10);
+  if(!name && !date) return null;
+  if(date && !parseKey(date)) date = '';
+  return { id:String(g.id || uid()), name:name, date:date, updatedAt:ts(g.updatedAt) };
+}
+function normGoals(list){
+  var out = [];
+  (Array.isArray(list) ? list : []).forEach(function(g){
+    var n = normGoal(g);
+    if(n && out.length < 3) out.push(n);
+  });
+  return out;
 }
 function normTask(t){
   if(!t || typeof t !== 'object') return null;
@@ -458,9 +500,16 @@ function normDay(d){
 function normState(o){
   var st = blankState();
   if(!o || typeof o !== 'object') return st;
-  if(o.goal && typeof o.goal === 'object'){
-    st.goal = { name:String(o.goal.name||''), date:String(o.goal.date||''), updatedAt:ts(o.goal.updatedAt) };
+  if(Array.isArray(o.goals)){
+    st.goals = normGoals(o.goals);
+    st.goalsUpdatedAt = ts(o.goalsUpdatedAt);
+  }else if(o.goal && typeof o.goal === 'object'){
+    /* 예전 단일 시험 목표 → 3개 배열로 옮기기 (기존 기록 보존) */
+    var g0 = normGoal(o.goal);
+    if(g0){ st.goals = [g0]; st.goalsUpdatedAt = ts(o.goal.updatedAt); }
   }
+  st.motto = String(o.motto || '').slice(0,60);
+  st.mottoUpdatedAt = ts(o.mottoUpdatedAt);
   if(Array.isArray(o.subjects)){
     var seen = {};
     o.subjects.forEach(function(s){
@@ -479,10 +528,11 @@ function normState(o){
 }
 
 var state = blankState();
+var loadedRaw = null;   // 이 기기에 예전 모양(goal 하나)으로 저장되어 있었는지 확인용
 try{
   var raw = localStorage.getItem(LS_STATE);
-  if(raw) state = normState(JSON.parse(raw));
-}catch(e){ state = blankState(); }
+  if(raw){ loadedRaw = JSON.parse(raw); state = normState(loadedRaw); }
+}catch(e){ state = blankState(); loadedRaw = null; }
 
 var saveTimer = null;
 function saveNow(){
@@ -531,6 +581,7 @@ function touch(day){ day.updatedAt = Date.now(); save(); scheduleSync(); }
 var view = 'today';
 var curDate = todayKey();
 var weekAnchor = keyOf(mondayOf(new Date()));
+var goalDrafts = (state.goals && state.goals.length) ? 0 : 1;   // 설정 화면의 빈 입력줄 수
 var modalDate = null;
 var memoDraft = '';
 var dlg = null;          // { date, id }
@@ -548,14 +599,20 @@ function autoGrow(el, max){
 
 /* ── 오늘 ────────────────────────────────────── */
 function goalHTML(){
-  var g = state.goal || {};
-  if(!g.name && !g.date){
+  var list = (state.goals || []).filter(function(g){ return g && (g.name || g.date); }).slice(0, 3);
+  if(!list.length){
     return '<span class="none">시험 목표 없음</span><button class="link" data-act="go-settings">설정에서 넣기</button>';
   }
-  var out = '<span class="name">' + esc(g.name || '시험') + '</span>';
-  var dd = ddayText(g.date);
-  if(dd) out += '<span class="dday num' + (dd === 'D-DAY' ? ' dday0' : '') + '">' + dd + '</span>';
-  return out;
+  return list.map(function(g){
+    var out = '<span class="g"><span class="name">' + esc(g.name || '시험') + '</span>';
+    var dd = ddayText(g.date);
+    if(dd) out += '<span class="dday num' + (dd === 'D-DAY' ? ' dday0' : '') + '">' + dd + '</span>';
+    return out + '</span>';
+  }).join('');
+}
+function mottoHTML(){
+  var m = String(state.motto || '').trim();
+  return m ? '<p class="motto">' + esc(m) + '</p>' : '';
 }
 
 function taskRowHTML(t, dateKey){
@@ -592,7 +649,7 @@ function todayHTML(){
   return ''
   + '<div class="top">'
   +   '<div><div class="goal">' + goalHTML() + '</div>'
-  +     '<h1 class="title">' + fmtDate(d) + '</h1></div>'
+  +     '<h1 class="title">' + fmtDate(d) + '</h1>' + mottoHTML() + '</div>'
   +   '<div class="navday">'
   +     '<button class="nav-b" data-act="prev-day" aria-label="이전 날">‹</button>'
   +     '<button class="nav-t' + (isToday ? ' on' : '') + '" data-act="today">오늘</button>'
@@ -706,12 +763,33 @@ function weekHTML(){
 }
 
 /* ── 설정 ────────────────────────────────────── */
-function ddayPrevHTML(){
-  var g = state.goal || {};
-  if(!g.date) return '<span style="color:#B6BCC1">날짜를 넣으면 D-day가 표시돼요</span>';
+function goalPrevHTML(g){
+  if(!g || !g.date) return '<span class="ph">날짜를 넣으면 D-day</span>';
   var dd = ddayText(g.date);
-  var d = parseKey(g.date);
-  return '<span class="dday num' + (dd === 'D-DAY' ? ' dday0' : '') + '">' + esc(dd) + '</span><span>' + fmtDateLong(d) + '</span>';
+  if(!dd) return '<span class="ph">날짜를 넣으면 D-day</span>';
+  return '<span class="dday num' + (dd === 'D-DAY' ? ' dday0' : '') + '">' + esc(dd) + '</span>';
+}
+function goalRowsHTML(){
+  var n = Math.min(3, Math.max(1, state.goals.length + goalDrafts));
+  var html = '<div class="goals-head" aria-hidden="true"><span>시험 이름</span><span>시험 날짜</span><span></span><span></span></div>';
+  for(var i = 0; i < n; i++){
+    var g = state.goals[i];
+    var draft = !g;
+    html += '<div class="grow' + (i === 0 ? ' grow-first' : '') + '" data-row="' + i + '">'
+      + '<label class="fld fld-nm"><span>시험 이름</span><input id="gName' + i + '" type="text" maxlength="24" placeholder="' + (i === 0 ? '예: 한국사능력검정시험' : '예: 1차') + '" value="' + esc(draft ? '' : g.name) + '" autocomplete="off"></label>'
+      + '<label class="fld fld-dt"><span>시험 날짜</span><input id="gDate' + i + '" type="date" value="' + esc(draft ? '' : g.date) + '"></label>'
+      + '<span class="gprev" id="gPrev' + i + '">' + (draft ? '<span class="ph">날짜를 넣으면 D-day</span>' : goalPrevHTML(g)) + '</span>'
+      + '<button class="gdel" data-act="goal-del" data-i="' + i + '" aria-label="' + (i + 1) + '번째 시험 목표 지우기">✕</button>'
+      + '</div>';
+  }
+  return html;
+}
+function renderGoals(){
+  if(state.goals.length + goalDrafts < 1) goalDrafts = 1;
+  var w = document.getElementById('goalsWrap');
+  if(w) w.innerHTML = goalRowsHTML();
+  var ab = document.getElementById('goalAdd');
+  if(ab) ab.style.display = (state.goals.length + goalDrafts < 3) ? '' : 'none';
 }
 
 function subjChips(){
@@ -722,7 +800,6 @@ function subjChips(){
 }
 
 function settingsHTML(){
-  var g = state.goal || {};
   var c = cfgGet();
   return ''
   + '<div class="top"><div><h1 class="title">설정</h1></div><div class="ver-badge">' + VERSION + '</div></div>'
@@ -730,13 +807,16 @@ function settingsHTML(){
   + '<div class="set-wrap scroll">'
 
   +   '<section class="set-sec">'
-  +     '<h2>시험 목표</h2>'
-  +     '<p class="set-desc">시험 이름과 날짜를 넣으면 오늘·주간 화면 위에 D-day가 자동으로 계산돼요.</p>'
-  +     '<div class="row2">'
-  +       '<label class="fld"><span>시험 이름</span><input id="setName" type="text" placeholder="예: 한국사능력검정시험" value="' + esc(g.name) + '" autocomplete="off"></label>'
-  +       '<label class="fld"><span>시험 날짜</span><input id="setDate" type="date" value="' + esc(g.date) + '"></label>'
-  +     '</div>'
-  +     '<div class="dday-prev" id="ddayPrev">' + ddayPrevHTML() + '</div>'
+  +     '<h2>시험 목표 <span class="tag">최대 3개</span></h2>'
+  +     '<p class="set-desc">시험 이름과 날짜를 넣으면 오늘·주간 화면 위에 D-day가 자동으로 계산돼요. 최대 3개까지 나란히 보여 줘요.</p>'
+  +     '<div class="goals" id="goalsWrap">' + goalRowsHTML() + '</div>'
+  +     '<button class="goal-add" id="goalAdd" data-act="goal-add" style="' + (state.goals.length + goalDrafts < 3 ? '' : 'display:none') + '"><span class="pl">+</span>시험 목표 추가</button>'
+  +   '</section>'
+
+  +   '<section class="set-sec">'
+  +     '<h2>나의 다짐 <span class="tag">한 줄</span></h2>'
+  +     '<p class="set-desc">오늘 화면 날짜 바로 아래에 한 줄로 보여 줘요. 비워 두면 아무것도 나오지 않아요.</p>'
+  +     '<label class="fld" style="margin-top:16px"><span>나의 목표 · 다짐 한 줄</span><input id="setMotto" type="text" maxlength="60" placeholder="나는 반드시 합격한다" value="' + esc(state.motto) + '" autocomplete="off"></label>'
   +   '</section>'
 
   +   '<section class="set-sec">'
@@ -1109,7 +1189,12 @@ function pushLocal(){
       action:'push', key:c.key, sentAt:Date.now(),
       days: daysForSync(),
       settings:{
-        goal: state.goal,
+        goals: state.goals,
+        goalsUpdatedAt: ts(state.goalsUpdatedAt),
+        motto: state.motto,
+        mottoUpdatedAt: ts(state.mottoUpdatedAt),
+        /* 예전 버전·예전 시트 스크립트와도 맞도록 대표 시험 목표 하나를 함께 보낸다 */
+        goal: state.goals[0] || { name:'', date:'', updatedAt:0 },
         subjects: state.subjects,
         subjectsUpdatedAt: ts(state.subjectsUpdatedAt)
       }
@@ -1163,11 +1248,22 @@ function mergeRemote(res){
     if(JSON.stringify(merged) !== JSON.stringify(ld)){ state.days[n.date] = merged; changed++; }
   });
   var s = res.settings || {};
-  if(s.goal && typeof s.goal === 'object'){
-    var g = { name:String(s.goal.name||''), date:String(s.goal.date||''), updatedAt:ts(s.goal.updatedAt) };
-    if(g.updatedAt > ts(state.goal.updatedAt)){
-      state.goal = g; changed++;
+  if(Array.isArray(s.goals)){
+    if(ts(s.goalsUpdatedAt) > ts(state.goalsUpdatedAt)){
+      var incoming = normGoals(s.goals);
+      if(JSON.stringify(incoming) !== JSON.stringify(state.goals)){
+        state.goals = incoming; state.goalsUpdatedAt = ts(s.goalsUpdatedAt); changed++;
+      }
     }
+  }else if(!state.goals.length && s.goal && typeof s.goal === 'object'){
+    /* 예전 시트(시험 목표 하나)에서 옮겨오기 */
+    var g0 = normGoal(s.goal);
+    if(g0){ state.goals = [g0]; state.goalsUpdatedAt = ts(s.goal.updatedAt); changed++; }
+  }
+  if(typeof s.motto === 'string' && ts(s.mottoUpdatedAt) > ts(state.mottoUpdatedAt)){
+    state.motto = s.motto.slice(0,60);
+    state.mottoUpdatedAt = ts(s.mottoUpdatedAt);
+    changed++;
   }
   if(Array.isArray(s.subjects) && ts(s.subjectsUpdatedAt) > ts(state.subjectsUpdatedAt)){
     var seen = {}, list = [];
@@ -1257,7 +1353,9 @@ function scheduleSync(){
 function exportJSON(){
   var data = {
     app:'planA', version:VERSION, exportedAt:new Date().toISOString(),
-    goal:state.goal, subjects:state.subjects, subjectsUpdatedAt:ts(state.subjectsUpdatedAt),
+    goals:state.goals, goalsUpdatedAt:ts(state.goalsUpdatedAt),
+    motto:state.motto, mottoUpdatedAt:ts(state.mottoUpdatedAt),
+    subjects:state.subjects, subjectsUpdatedAt:ts(state.subjectsUpdatedAt),
     days:daysForSync()
   };
   try{
@@ -1278,7 +1376,11 @@ function importFile(file){
     try{ o = JSON.parse(String(fr.result || '')); }catch(e){ o = null; }
     if(!o || typeof o !== 'object'){ toast('이 파일은 읽지 못했어요'); return; }
     var payload = o.state && typeof o.state === 'object' ? o.state : o;
-    var changed = mergeRemote({ days:payload.days || [], settings:{ goal:payload.goal, subjects:payload.subjects, subjectsUpdatedAt:payload.subjectsUpdatedAt } });
+    var changed = mergeRemote({ days:payload.days || [], settings:{
+      goals:payload.goals, goalsUpdatedAt:payload.goalsUpdatedAt,
+      motto:payload.motto, mottoUpdatedAt:payload.mottoUpdatedAt,
+      goal:payload.goal,
+      subjects:payload.subjects, subjectsUpdatedAt:payload.subjectsUpdatedAt } });
     if(changed){ saveNow(); renderSyncState(); render(); scheduleSync(); toast('가져왔어요'); }
     else toast('새로 더할 기록이 없어요');
   };
@@ -1368,6 +1470,27 @@ document.addEventListener('click', function(e){
     return;
   }
 
+  if(act === 'goal-add'){
+    if(state.goals.length + goalDrafts >= 3) return;
+    goalDrafts++;
+    renderGoals();
+    var li = state.goals.length + goalDrafts - 1;
+    var inp = document.getElementById('gName' + Math.min(2, li));
+    if(inp) inp.focus();
+    return;
+  }
+  if(act === 'goal-del'){
+    var gi = parseInt(el.dataset.i, 10);
+    if(!(gi >= 0)) return;
+    if(gi < state.goals.length) state.goals.splice(gi, 1);
+    else if(goalDrafts > 0) goalDrafts--;
+    state.goalsUpdatedAt = Date.now();
+    save(); scheduleSync();
+    renderGoals();
+    toast('시험 목표를 지웠어요');
+    return;
+  }
+
   if(act === 'subj-add'){
     var input = document.getElementById('newSubj');
     var v = input ? input.value.trim().slice(0,24) : '';
@@ -1432,13 +1555,30 @@ document.addEventListener('input', function(e){
     return;
   }
   if(t.id === 'mdMemo'){ memoDraft = t.value; autoGrow(t, 260); return; }
-  if(t.id === 'setName' || t.id === 'setDate'){
-    if(t.id === 'setName') state.goal.name = t.value.trim();
-    else state.goal.date = t.value;
-    state.goal.updatedAt = Date.now();
+  var gm = /^g(Name|Date)([0-9])$/.exec(t.id);
+  if(gm){
+    var gi = parseInt(gm[2], 10);
+    if(!(gi >= 0 && gi < 3)) return;
+    var g = state.goals[gi];
+    if(!g){
+      if(gi < state.goals.length || state.goals.length >= 3) return;
+      g = { id:uid(), name:'', date:'', updatedAt:0 };
+      state.goals.push(g);
+      if(goalDrafts > 0) goalDrafts--;
+    }
+    if(gm[1] === 'Name') g.name = t.value.trim().slice(0,24);
+    else g.date = (t.value || '').slice(0,10);
+    g.updatedAt = Date.now();
+    state.goalsUpdatedAt = g.updatedAt;
     save(); scheduleSync();
-    var prev = document.getElementById('ddayPrev');
-    if(prev) prev.innerHTML = ddayPrevHTML();
+    var pv = document.getElementById('gPrev' + gi);
+    if(pv) pv.innerHTML = goalPrevHTML(g);
+    return;
+  }
+  if(t.id === 'setMotto'){
+    state.motto = String(t.value || '').slice(0,60).trim();
+    state.mottoUpdatedAt = Date.now();
+    save(); scheduleSync();
     return;
   }
 });
@@ -1483,6 +1623,8 @@ document.addEventListener('visibilitychange', function(){
    시작
    ══════════════════════════════════════════════ */
 function boot(){
+  /* 예전 단일 시험 목표 → 3개 배열로 옮긴 것을 이 기기에 바로 저장해 둔다 */
+  if(loadedRaw && !Array.isArray(loadedRaw.goals)) saveNow();
   render();
   var c = cfgGet();
   if(c.url){
