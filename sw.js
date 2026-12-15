@@ -1,7 +1,7 @@
 /* planA · 스터디 플래너 v1.0.0
    앱 껍데기(HTML·아이콘·글꼴)만 캐시하고, 화면(navigation)은 항상 네트워크를 먼저 본다.
    → 새 버전을 올리면 다음에 열 때 바로 반영되고, 오프라인에서는 마지막 화면이 열린다. */
-const CACHE = 'plana-v1.0.0-r2';
+const CACHE = 'plana-v1.0.0-r3';
 const ASSETS = [
   './',
   './index.html',

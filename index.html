@@ -39,17 +39,23 @@
 
 /* ══════════ 기본 ══════════ */
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html{height:100%}
 body{
+  margin:0;min-height:100%;
   font-family:"BusanDandiGothic","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-weight:500;color:var(--ink);letter-spacing:-0.006em;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background-color:var(--paper);
+  overflow-x:hidden;
+}
+/* 종이 질감은 화면에 고정 — 본문을 끝까지 스크롤해도 타일이 끊기거나 비치지 않게 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-color:var(--paper);
   background-image:var(--tex-all),linear-gradient(168deg,#FFFFFF 0%,#FEFEFE 52%,#FCFCFC 100%);
   background-repeat:repeat,no-repeat;
   background-size:var(--tex-size);
   background-blend-mode:var(--tex-blend);
-  overflow:hidden;
 }
 h1,h2,h3,p,ul,li{margin:0;padding:0}
 ul{list-style:none}
@@ -64,11 +70,13 @@ svg{display:block;flex:none}
 .scroll::-webkit-scrollbar-track{background:transparent}
 
 /* ══════════ 뼈대 ══════════ */
-.app{display:grid;grid-template-columns:216px minmax(0,1fr);height:100vh;height:100dvh}
+/* 본문은 문서 전체가 스크롤되고, 왼쪽 레일은 화면에 고정된다 */
+.app{display:block;min-height:100vh;min-height:100dvh;padding-left:216px}
 
-/* ── 왼쪽 레일 ── */
+/* ── 왼쪽 레일 (가로형 · 화면 고정) ── */
 .rail{
-  display:flex;flex-direction:column;min-height:0;
+  position:fixed;top:0;left:0;width:216px;height:100vh;height:100dvh;z-index:18;
+  display:flex;flex-direction:column;min-height:0;overflow-y:auto;
   padding:27px 16px 20px 18px;
   background-color:var(--rail);
   background-image:var(--tex-all),linear-gradient(180deg,#FDFEFD 0%,#F9FAF9 100%);
@@ -85,7 +93,7 @@ svg{display:block;flex:none}
 .nav-i.on{background:#FFFFFF;color:var(--ink);font-weight:700;box-shadow:0 0 0 1px rgba(223,227,220,.95)}
 
 /* ── 본문 ── */
-.main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:28px 44px 0 40px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:28px 44px 0 40px;padding-bottom:36px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex:none}
 .goal{display:flex;align-items:center;gap:6px 16px;min-height:21px;flex-wrap:wrap}
 .goal .g{display:inline-flex;align-items:center;gap:7px;min-width:0}
@@ -105,9 +113,9 @@ svg{display:block;flex:none}
 .nav-t.on{color:var(--slate);font-weight:700}
 .hr{height:1px;background:var(--line);margin-top:18px;flex:none}
 
-.bodyt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;column-gap:58px;margin-top:26px}
-.col-list{display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;padding-right:6px}
-.col-side{min-width:0;display:flex;flex-direction:column;overflow-y:auto;padding-right:2px}
+.bodyt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;column-gap:58px;align-items:start;margin-top:26px}
+.col-list{display:flex;flex-direction:column;min-width:0;min-height:0;padding-right:6px}
+.col-side{min-width:0;display:flex;flex-direction:column;padding-right:2px}
 .memo-wrap{margin-top:0}
 
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:30px;flex:none}
@@ -146,13 +154,26 @@ svg{display:block;flex:none}
   font-size:13.5px;line-height:1.95;color:var(--ink-2);min-height:160px}
 .memo::placeholder{color:#B0B6BB}
 
+/* 오늘 · 순공시간 (진행률 위) */
+.study{margin-top:11px;display:flex;align-items:flex-end;gap:16px;padding-bottom:15px;border-bottom:1px solid var(--line-2)}
+.study .sf{display:inline-flex;align-items:baseline;gap:5px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.study .sf:focus-within{border-color:#C3CBC1}
+.study input{width:1.45em;padding:0;border:0;outline:0;background:transparent;text-align:left;
+  font-size:27px;font-weight:700;line-height:1.1;letter-spacing:-0.03em;color:var(--ink)}
+.study input::placeholder{color:#C9CEC8}
+.study .u{font-size:12px;color:var(--ink-3);letter-spacing:.02em;transform:translateY(-1px)}
+.study .none{font-size:12.5px;color:#B0B6BB;margin-bottom:6px}
+.prog-blk{margin-top:17px}
+.md-study{margin-top:2px;padding:0 0 15px;border-bottom:1px solid var(--line-2)}
+.md-study .study{margin-top:8px;padding-bottom:0;border-bottom:0}
+
 /* 빈 상태 */
 .empty{padding:34px 0 10px;color:var(--ink-3);font-size:13.5px;line-height:1.8}
 .empty .eb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;margin-top:12px;border:1px solid var(--line);border-radius:7px;background:#FFFFFF;color:var(--ink-2);font-size:12.5px}
 
 /* ══════════ 주간 ══════════ */
-.week{flex:1;min-height:0;overflow-y:auto;margin-top:6px;padding-right:6px}
-.wrow{display:grid;grid-template-columns:100px minmax(0,1fr) 66px;align-items:center;width:100%;min-height:84px;border-bottom:1px solid var(--line);padding:0}
+.week{margin-top:6px;padding-right:6px;padding-bottom:4px}
+.wrow{display:grid;grid-template-columns:100px minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;min-height:84px;border-bottom:1px solid var(--line);padding:0}
 .wrow:first-child{border-top:1px solid var(--line)}
 .wrow:hover{background:rgba(67,86,106,.022)}
 .wrow.today{background:rgba(67,86,106,.032)}
@@ -168,12 +189,14 @@ svg{display:block;flex:none}
 .wi.on .dot{background:var(--sage);border-color:var(--sage)}
 .wi.on .dot svg{opacity:1;width:8px;height:8px}
 .wi-none{font-size:13px;color:#B6BCC1}
-.wc{text-align:right;font-size:12px;color:var(--ink-3);padding-right:2px}
+.wc{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;font-size:12px;color:var(--ink-3);padding-right:2px}
+.wc i{font-style:normal;font-size:10.5px;letter-spacing:.01em;color:var(--sage);white-space:nowrap}
+.wrow.today .wc i{color:var(--sage)}
 .wrow.today .wd .dn,.wrow.today .wd .dd,.wrow.today .wc{color:var(--slate)}
 
 /* ══════════ 설정 ══════════ */
 .ver-badge{font-size:11px;line-height:1;color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:5px 7px 6px;letter-spacing:.02em;background:#FFFFFF;margin-top:5px}
-.set-wrap{flex:1;min-height:0;overflow-y:auto;padding:2px 6px 40px 0;max-width:720px}
+.set-wrap{padding:2px 6px 40px 0;max-width:720px}
 .set-sec{padding:26px 0 24px;border-bottom:1px solid var(--line-2)}
 .set-sec:last-of-type{border-bottom:0}
 .set-sec h2{font-size:14.5px;font-weight:700;letter-spacing:-0.012em;display:flex;align-items:center;gap:8px}
@@ -280,7 +303,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 /* ══════════ 태블릿 세로 이하 : 오른쪽 열을 아래로 ══════════ */
 @media (max-width:1024px){
   .main{padding:24px 26px 0 26px}
-  .bodyt{display:block;overflow-y:auto;margin-top:22px}
+  .bodyt{display:block;margin-top:22px}
   .col-list,.col-side{overflow:visible;padding-right:0}
   .col-side{border-top:1px solid var(--line);margin-top:22px;padding-top:20px;padding-bottom:16px}
   .pnum{font-size:32px}
@@ -291,15 +314,13 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .memo{min-height:110px;font-size:13px;line-height:1.9}
   .memo-lbl{margin-top:18px}
   .week{margin-top:6px}
-  .wrow{grid-template-columns:84px minmax(0,1fr) 56px;min-height:78px}
+  .wrow{grid-template-columns:84px minmax(0,1fr) auto;min-height:78px}
   .wi span.tx{max-width:220px}
 }
 
 /* ══════════ 폰 ══════════ */
 @media (max-width:700px){
-  .app{display:block;height:100vh;height:100dvh}
-  .rail{display:none}
-  .main{padding:18px 18px 0;height:100vh;height:100dvh}
+  .main{padding:18px 18px 0}
   .brand{display:none}
   .title{font-size:21px;margin-top:8px}
   .goal .name{font-size:13px}
@@ -308,7 +329,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .dday{font-size:10.5px;padding:3px 6px 4px}
   .navday{padding-top:3px}
   .hr{margin-top:14px}
-  .bodyt{margin-top:14px;padding-bottom:84px}
+  .bodyt{margin-top:14px}
   .sec-head h2{font-size:14px}
   .btn-add{height:28px;font-size:12px;padding:0 11px}
   .groups{margin-top:16px;gap:19px}
@@ -329,7 +350,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .memo{margin-top:8px;font-size:12.5px;line-height:1.85;min-height:96px}
   .empty{font-size:13px;padding:24px 0 6px}
   .week{margin-top:2px}
-  .wrow{grid-template-columns:60px minmax(0,1fr) 44px;min-height:64px}
+  .wrow{grid-template-columns:60px minmax(0,1fr) auto;min-height:64px;column-gap:10px}
   .wd{gap:7px}
   .wd .dn{font-size:10.5px}
   .wd .dd{font-size:16px}
@@ -338,7 +359,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .wi span.tx{max-width:150px}
   .wi .dot{width:11px;height:11px;border-radius:2px}
   .wc{font-size:11px}
-  .set-wrap{padding-bottom:96px}
+  .wc i{font-size:10px}
+  .study{margin-top:8px;padding-bottom:12px;gap:12px}
+  .study input{font-size:24px}
+  .prog-blk{margin-top:13px}
+  .set-wrap{padding-bottom:40px}
   .row2{grid-template-columns:1fr;gap:14px}
   .grow{grid-template-columns:minmax(0,1fr) auto 22px;grid-template-areas:"nm nm nm" "dt pv dl";gap:12px 10px;align-items:end}
   .goals-head{display:none}
@@ -357,7 +382,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .form-body{padding:2px 20px 18px}
   .modal.sm{width:100%}
   .veil{padding:14px}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:20;
+}
+
+/* ══════════ 세로형(태블릿 세로 800×1280 포함) : 하단 메뉴 고정 ══════════ */
+@media (max-width:900px), (orientation:portrait) and (max-width:1100px){
+  .app{padding-left:0;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .rail{display:none}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;
+    height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:20;
     background-color:var(--rail);
     background-image:var(--tex-all),linear-gradient(180deg,#FDFEFD 0%,#F9FAF9 100%);
     background-repeat:repeat,no-repeat;
@@ -493,6 +525,8 @@ function normDay(d){
     tasks: tasks,
     memo: String(d.memo || ''),
     memoUpdatedAt: ts(d.memoUpdatedAt),
+    studyMin: Math.min(24*60, Math.max(0, parseInt(d.studyMin, 10) || 0)),
+    studyUpdatedAt: ts(d.studyUpdatedAt),
     del: del,
     updatedAt: ts(d.updatedAt)
   };
@@ -546,7 +580,7 @@ function save(){
 function getDay(dateKey, create){
   var d = state.days[dateKey];
   if(!d && create){
-    d = { date:dateKey, tasks:[], memo:'', memoUpdatedAt:0, del:{}, updatedAt:Date.now() };
+    d = { date:dateKey, tasks:[], memo:'', memoUpdatedAt:0, studyMin:0, studyUpdatedAt:0, del:{}, updatedAt:Date.now() };
     state.days[dateKey] = d;
   }
   return d;
@@ -574,6 +608,52 @@ function progressOf(day){
   return { total:total, done:done, pct: total ? Math.round(done/total*100) : 0 };
 }
 function touch(day){ day.updatedAt = Date.now(); save(); scheduleSync(); }
+
+/* ── 순공시간 (분 단위로 저장) ───────────────── */
+function studyOf(day){ var m = parseInt(day && day.studyMin, 10) || 0; return m > 0 ? Math.min(m, 24*60) : 0; }
+function studyLabel(min){
+  min = Math.max(0, parseInt(min, 10) || 0);
+  if(!min) return '';
+  var h = Math.floor(min/60), m = min % 60;
+  if(!h) return m + '분';
+  return h + '시간' + (m ? ' ' + m + '분' : '');
+}
+function studyFieldsHTML(hId, mId, dateKey, min){
+  var m = Math.max(0, parseInt(min, 10) || 0);
+  var h = Math.floor(m/60), mm = m % 60;
+  return '<div class="study">'
+    + '<label class="sf"><input id="' + hId + '" class="num" type="text" inputmode="numeric" maxlength="2" autocomplete="off"'
+    +   (dateKey ? ' data-date="' + dateKey + '"' : '') + ' placeholder="0" value="' + (h || '') + '"><span class="u">시간</span></label>'
+    + '<label class="sf"><input id="' + mId + '" class="num" type="text" inputmode="numeric" maxlength="2" autocomplete="off"'
+    +   (dateKey ? ' data-date="' + dateKey + '"' : '') + ' placeholder="0" value="' + (mm || '') + '"><span class="u">분</span></label>'
+    + '</div>';
+}
+function fieldNum(id){
+  var el = document.getElementById(id);
+  if(!el) return 0;
+  var n = parseInt(String(el.value || '').replace(/[^0-9]/g, ''), 10);
+  return n > 0 ? n : 0;
+}
+function readStudy(hId, mId){ return Math.min(24, fieldNum(hId)) * 60 + fieldNum(mId); }
+/* 60분이 넘으면 시간 칸으로 옮기고, 빈 칸은 비워 둔다 */
+function normalizeStudy(hId, mId){
+  var hEl = document.getElementById(hId), mEl = document.getElementById(mId);
+  if(!hEl || !mEl) return;
+  var total = readStudy(hId, mId);
+  var h = Math.floor(total/60), m = total % 60;
+  hEl.value = h ? String(h) : '';
+  mEl.value = m ? String(m) : '';
+}
+function commitStudy(dateKey, hId, mId){
+  if(!dateKey) return;
+  var mins = readStudy(hId, mId);
+  var prev = getDay(dateKey, false);
+  if(prev && studyOf(prev) === mins) return;
+  var day = getDay(dateKey, true);
+  day.studyMin = mins;
+  day.studyUpdatedAt = Date.now();
+  touch(day);
+}
 
 /* ══════════════════════════════════════════════
    화면 상태
@@ -626,7 +706,7 @@ function taskRowHTML(t, dateKey){
 }
 
 function todayHTML(){
-  var day = getDay(curDate, false) || { date:curDate, tasks:[], memo:'', memoUpdatedAt:0, del:{}, updatedAt:0 };
+  var day = getDay(curDate, false) || { date:curDate, tasks:[], memo:'', memoUpdatedAt:0, studyMin:0, studyUpdatedAt:0, del:{}, updatedAt:0 };
   var gs = grouped(day);
   var p = progressOf(day);
   var isToday = curDate === todayKey();
@@ -664,11 +744,15 @@ function todayHTML(){
   +       '</div>'
   +     list
   +   '</section>'
-  +   '<aside class="col-side scroll">'
-  +     '<div class="side-h">오늘 진행률</div>'
-  +     '<div class="prow"><span class="pnum num" id="pDone">' + p.done + '</span><span class="pden num">/ ' + p.total + '</span>'
-  +       '<span class="ppct num" id="pPct">' + p.pct + '%</span></div>'
-  +     '<div class="bar"><i id="pBar" style="width:' + p.pct + '%"></i></div>'
+  +   '<aside class="col-side">'
+  +     '<div class="side-h">순공시간</div>'
+  +     studyFieldsHTML('stH', 'stM', curDate, studyOf(day))
+  +     '<div class="prog-blk">'
+  +       '<div class="side-h">오늘 진행률</div>'
+  +       '<div class="prow"><span class="pnum num" id="pDone">' + p.done + '</span><span class="pden num">/ ' + p.total + '</span>'
+  +         '<span class="ppct num" id="pPct">' + p.pct + '%</span></div>'
+  +       '<div class="bar"><i id="pBar" style="width:' + p.pct + '%"></i></div>'
+  +     '</div>'
   +     '<div class="memo-wrap"><div class="side-div"></div>'
   +       '<div class="side-h memo-lbl">메모</div>'
   +       '<textarea class="memo scroll" id="memoField" data-date="' + curDate + '" placeholder="오늘의 메모"></textarea>'
@@ -719,6 +803,7 @@ function weekRowsHTML(){
     var d = addDays(start, i);
     var k = keyOf(d);
     var day = state.days[k];
+    var st = studyLabel(studyOf(day));
     var items = '', count = '0 / 0';
     if(day && day.tasks.length){
       var p = progressOf(day);
@@ -732,7 +817,7 @@ function weekRowsHTML(){
     html += '<button class="wrow' + (k === tk ? ' today' : '') + '" data-act="open-day" data-date="' + k + '" aria-label="' + fmtDate(d) + ' 자세히">'
       + '<span class="wd"><span class="dn">' + DAYN[d.getDay()] + '</span><span class="dd num">' + d.getDate() + '</span></span>'
       + '<span class="wi-c">' + items + '</span>'
-      + '<span class="wc num">' + count + '</span>'
+      + '<span class="wc num">' + count + (st ? '<i>' + st + '</i>' : '') + '</span>'
       + '</button>';
   }
   return html;
@@ -922,7 +1007,9 @@ function drawModal(){
     +   '<button class="md-x" data-act="md-close" aria-label="닫기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>'
     + '<div class="md-rule"></div>'
     + '<div class="md-body scroll">'
-    +   '<div class="md-lbl"><span>그날의 공부</span><span class="cnt num">' + p.done + ' / ' + p.total + '</span></div>'
+    +   '<div class="md-study"><div class="md-lbl"><span>순공시간</span></div>'
+    +     studyFieldsHTML('mdStH', 'mdStM', null, studyOf(day)) + '</div>'
+    +   '<div class="md-lbl" style="margin-top:4px"><span>그날의 공부</span><span class="cnt num">' + p.done + ' / ' + p.total + '</span></div>'
     +   '<div class="md-tasks">' + rows + '</div>'
     +   '<button class="md-add" data-act="md-add"><span class="pl">+</span>공부 추가</button>'
     +   '<div class="md-lbl" style="margin-top:16px"><span>메모</span></div>'
@@ -941,11 +1028,20 @@ function saveDayMemo(){
   var val = ta ? ta.value : memoDraft;
   memoDraft = val;
   var day = getDay(modalDate, true);
+  var changed = false;
   if((day.memo || '') !== val){
     day.memo = val;
     day.memoUpdatedAt = Date.now();
-    touch(day);
+    changed = true;
   }
+  normalizeStudy('mdStH', 'mdStM');
+  var mins = readStudy('mdStH', 'mdStM');
+  if(studyOf(day) !== mins){
+    day.studyMin = mins;
+    day.studyUpdatedAt = Date.now();
+    changed = true;
+  }
+  if(changed) touch(day);
 }
 
 /* ── 공부 추가/수정 대화상자 ─────────────────── */
@@ -1175,7 +1271,9 @@ function daysForSync(){
     if(!d) return;
     out.push({
       date:d.date, tasks:d.tasks, memo:d.memo || '',
-      memoUpdatedAt:ts(d.memoUpdatedAt), del:d.del || {}, updatedAt:ts(d.updatedAt)
+      memoUpdatedAt:ts(d.memoUpdatedAt),
+      studyMin:studyOf(d), studyUpdatedAt:ts(d.studyUpdatedAt),
+      del:d.del || {}, updatedAt:ts(d.updatedAt)
     });
   });
   return out;
@@ -1226,11 +1324,17 @@ function mergeDay(L, R){
   });
   var memo = (ts(R.memoUpdatedAt) > ts(L.memoUpdatedAt)) ? R.memo : L.memo;
   var memoAt = Math.max(ts(L.memoUpdatedAt), ts(R.memoUpdatedAt));
+  /* 순공시간은 메모처럼 마지막으로 고친 쪽을 쓴다 */
+  var stFromR = ts(R.studyUpdatedAt) > ts(L.studyUpdatedAt);
+  var studyMin = stFromR ? studyOf(R) : studyOf(L);
+  var studyAt = Math.max(ts(L.studyUpdatedAt), ts(R.studyUpdatedAt));
   return {
     date: L.date || R.date,
     tasks: tasks,
     memo: String(memo || ''),
     memoUpdatedAt: memoAt,
+    studyMin: studyMin,
+    studyUpdatedAt: studyAt,
     del: del,
     updatedAt: Math.max(ts(L.updatedAt), ts(R.updatedAt))
   };
@@ -1555,6 +1659,7 @@ document.addEventListener('input', function(e){
     return;
   }
   if(t.id === 'mdMemo'){ memoDraft = t.value; autoGrow(t, 260); return; }
+  if(t.id === 'stH' || t.id === 'stM'){ commitStudy(t.dataset.date, 'stH', 'stM'); return; }
   var gm = /^g(Name|Date)([0-9])$/.exec(t.id);
   if(gm){
     var gi = parseInt(gm[2], 10);
@@ -1586,6 +1691,12 @@ document.addEventListener('input', function(e){
 document.addEventListener('change', function(e){
   var t = e.target;
   if(!t || !t.id) return;
+  if(t.id === 'stH' || t.id === 'stM'){
+    normalizeStudy('stH', 'stM');
+    commitStudy(t.dataset.date, 'stH', 'stM');
+    return;
+  }
+  if(t.id === 'mdStH' || t.id === 'mdStM'){ normalizeStudy('mdStH', 'mdStM'); return; }
   if(t.id === 'syncUrl' || t.id === 'syncKey'){
     var url = document.getElementById('syncUrl');
     var key = document.getElementById('syncKey');
