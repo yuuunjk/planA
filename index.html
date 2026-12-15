@@ -95,6 +95,7 @@ svg{display:block;flex:none}
 /* ── 본문 ── */
 .main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:28px 44px 0 40px;padding-bottom:36px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex:none}
+.top-l{flex:1 1 auto;min-width:0}
 .goal{display:flex;align-items:center;gap:6px 16px;min-height:21px;flex-wrap:wrap}
 .goal .g{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .goal .name{font-size:13.5px;color:var(--ink-2);letter-spacing:-0.006em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
@@ -105,6 +106,7 @@ svg{display:block;flex:none}
 .title{margin-top:9px;font-size:26px;font-weight:700;letter-spacing:-0.03em;line-height:1.15}
 .motto{margin-top:11px;font-size:13.5px;font-weight:700;color:var(--slate);letter-spacing:-0.006em;line-height:1.45;display:flex;align-items:baseline;gap:7px}
 .motto:before{content:"";width:14px;height:1px;background:rgba(67,86,106,.35);flex:none;transform:translateY(-3px)}
+.motto .tx{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .navday{display:flex;align-items:center;gap:2px;padding-top:4px;flex:none}
 .nav-b{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--ink-3);font-size:15px;line-height:1}
 .nav-b:hover{color:var(--ink);background:rgba(67,86,106,.05)}
@@ -326,7 +328,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .title{font-size:21px;margin-top:8px}
   .goal .name{font-size:13px}
   .goal{gap:6px 12px}
-  .motto{margin-top:8px;font-size:12.5px}
+  .motto{margin-top:8px;font-size:12.5px;gap:6px}
+  .motto:before{width:11px}
   .dday{font-size:10.5px;padding:3px 6px 4px}
   .navday{padding-top:3px}
   .hr{margin-top:14px}
@@ -691,9 +694,18 @@ function goalHTML(){
     return out + '</span>';
   }).join('');
 }
+/* 다짐은 '/' 로 줄을 나눈다 : 앞뒤 공백을 정리해 두 줄로 보여 준다 (HTML 이스케이프 후 <br>) */
+function mottoLinesHTML(m){
+  return String(m || '').split('/')
+    .map(function(x){ return x.trim(); })
+    .filter(function(x){ return x; })
+    .map(function(x){ return esc(x); })
+    .join('<br>');
+}
 function mottoHTML(){
   var m = String(state.motto || '').trim();
-  return m ? '<p class="motto">' + esc(m) + '</p>' : '';
+  var tx = mottoLinesHTML(m);
+  return tx ? '<p class="motto"><span class="tx">' + tx + '</span></p>' : '';
 }
 
 function taskRowHTML(t, dateKey){
@@ -729,7 +741,7 @@ function todayHTML(){
 
   return ''
   + '<div class="top">'
-  +   '<div><div class="goal">' + goalHTML() + '</div>'
+  +   '<div class="top-l"><div class="goal">' + goalHTML() + '</div>'
   +     '<h1 class="title">' + fmtDate(d) + '</h1>' + mottoHTML() + '</div>'
   +   '<div class="navday">'
   +     '<button class="nav-b" data-act="prev-day" aria-label="이전 날">‹</button>'
@@ -836,7 +848,7 @@ function weekHTML(){
   var thisWeek = weekAnchor === keyOf(mondayOf(new Date()));
   return ''
   + '<div class="top">'
-  +   '<div><div class="goal">' + goalHTML() + '</div>'
+  +   '<div class="top-l"><div class="goal">' + goalHTML() + '</div>'
   +     '<h1 class="title">' + weekTitle() + '</h1></div>'
   +   '<div class="navday">'
   +     '<button class="nav-b" data-act="prev-week" aria-label="이전 주">‹</button>'
@@ -900,9 +912,9 @@ function settingsHTML(){
   +   '</section>'
 
   +   '<section class="set-sec">'
-  +     '<h2>나의 다짐 <span class="tag">한 줄</span></h2>'
-  +     '<p class="set-desc">오늘 화면 날짜 바로 아래에 한 줄로 보여 줘요. 비워 두면 아무것도 나오지 않아요.</p>'
-  +     '<label class="fld" style="margin-top:16px"><span>나의 목표 · 다짐 한 줄</span><input id="setMotto" type="text" maxlength="60" placeholder="나는 반드시 합격한다" value="' + esc(state.motto) + '" autocomplete="off"></label>'
+  +     '<h2>나의 다짐 <span class="tag">두 줄</span></h2>'
+  +     '<p class="set-desc keep">두 줄까지 보여 줘요. 슬래시(/)를 넣으면 그 자리에서 줄이 바뀌어요. 비우면 나오지 않아요.</p>'
+  +     '<label class="fld" style="margin-top:16px"><span>다짐 문구</span><input id="setMotto" type="text" maxlength="60" placeholder="오늘도 한 걸음 / 난 반드시 올해 합격한다" value="' + esc(state.motto) + '" autocomplete="off"></label>'
   +   '</section>'
 
   +   '<section class="set-sec">'
@@ -1488,6 +1500,7 @@ h1{margin:20px 0 0;font-size:25px;font-weight:700;letter-spacing:-.032em;line-he
 .g .dt{font-size:11.5px;color:var(--ink3)}
 .motto{margin:14px 0 0;font-size:13.5px;font-weight:700;color:var(--slate);line-height:1.5;display:flex;align-items:baseline;gap:8px}
 .motto:before{content:"";width:14px;height:1px;background:rgba(67,86,106,.35);flex:none;transform:translateY(-3px)}
+.motto .tx{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .sums{margin:24px 0 0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .s .k{display:block;font-size:10.5px;letter-spacing:.05em;color:var(--ink3)}
 .s .v{display:block;margin-top:5px;font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
@@ -1692,6 +1705,7 @@ function archiveHTML(faces){
       }).join('')
     : '<span class="g"><span class="nm" style="color:#B0B6BB">시험 목표 없음</span></span>';
   var motto = String(state.motto || '').trim();
+  var mottoTx = mottoLinesHTML(motto);
 
   var html = '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -1703,7 +1717,7 @@ function archiveHTML(faces){
     +   '<h1>공부 기록 보관본</h1>'
     +   '<p class="meta">' + fmtDateLong(now) + ' 기준 · 내보낸 날 ' + fmtDot(keyOf(now)) + '</p>'
     +   '<div class="goals">' + goalBlock + '</div>'
-    +   (motto ? '<p class="motto">' + esc(motto) + '</p>' : '')
+    +   (mottoTx ? '<p class="motto"><span class="tx">' + mottoTx + '</span></p>' : '')
     +   '<div class="sums">'
     +     '<div class="s"><span class="k">기록한 날</span><span class="v num">' + rec + '<b>일</b></span></div>'
     +     '<div class="s"><span class="k">총 순공시간</span><span class="v num">' + minText(studyTotal) + '</span></div>'
