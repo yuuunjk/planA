@@ -202,6 +202,7 @@ svg{display:block;flex:none}
 .set-sec h2{font-size:14.5px;font-weight:700;letter-spacing:-0.012em;display:flex;align-items:center;gap:8px}
 .set-sec .tag{font-size:10.5px;font-weight:500;letter-spacing:.02em;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:3px 5px 4px;background:#FFFFFF}
 .set-desc{margin-top:7px;font-size:12.5px;line-height:1.7;color:var(--ink-3)}
+.set-desc.keep{word-break:keep-all}
 .row2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:16px}
 .fld{display:block;min-width:0}
 .fld>span{display:block;font-size:11.5px;letter-spacing:.04em;color:var(--ink-3);margin-bottom:7px}
@@ -925,13 +926,22 @@ function settingsHTML(){
   +   '</section>'
 
   +   '<section class="set-sec">'
-  +     '<h2>백업</h2>'
+  +     '<h2>백업 <span class="tag">JSON</span></h2>'
   +     '<p class="set-desc">기록 전체를 JSON 파일로 내보내고, 다시 가져올 수 있어요. (가져오면 기존 기록에 합쳐져요)</p>'
   +     '<div class="btn-row">'
   +       '<button class="btn ghost" data-act="export">JSON 내보내기</button>'
   +       '<button class="btn ghost" data-act="import">JSON 가져오기</button>'
   +     '</div>'
   +     '<input type="file" id="fileImport" accept="application/json,.json" hidden>'
+  +   '</section>'
+
+  +   '<section class="set-sec">'
+  +     '<h2>보관본 <span class="tag">HTML</span></h2>'
+  +     '<p class="set-desc keep">지금까지의 공부 기록을 한 개의 <b>.html</b> 파일로 묶어요. 인터넷 없이 열리고 인쇄도 돼요. 시험 목표와 D-day, 총 순공시간, 날짜별 공부 목록과 메모가 그대로 담겨요.</p>'
+  +     '<div class="btn-row">'
+  +       '<button class="btn ghost" data-act="archive">📦 HTML 보관본 내보내기</button>'
+  +     '</div>'
+  +     '<p class="set-note">보관본에는 시트 주소·동기화 비밀번호 같은 설정값을 넣지 않고, 기록만 담아요.</p>'
   +   '</section>'
 
   +   '<p class="foot">planA · STUDY LOG</p>'
@@ -1453,6 +1463,340 @@ function scheduleSync(){
   }, 1600);
 }
 
+/* ══════════════════════════════════════════════
+   HTML 보관본 내보내기 (r4) — 플래너를 다 쓴 뒤 한 개의 .html 로 남긴다
+   - 바깥 파일·네트워크 요청 0 : 글꼴(부산단디고딕)도 파일 안에 base64로 넣는다
+   - 시트 URL·동기화 비밀번호 같은 설정값은 넣지 않는다(기록만, 이 기기 안에서만 만든다)
+   ══════════════════════════════════════════════ */
+var ARCHIVE_CSS = String.raw`@page{size:A4;margin:13mm 12mm}
+:root{--ink:#1C2024;--ink2:#565E66;--ink3:#8A9198;--slate:#43566A;--sage:#6F8878;--line:#E5E8E3;--line2:#EFF1EC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:0 0 40px;background:#F7F8F6;color:var(--ink);font-family:"BusanDandiGothic","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:500;font-size:13.5px;line-height:1.7;letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.sheet{max-width:880px;margin:22px auto;background:#FFF;padding:38px 44px 28px;box-shadow:0 1px 2px rgba(28,32,36,.05),0 8px 24px rgba(28,32,36,.04)}
+.brand{font-size:15px;font-weight:700;letter-spacing:-.012em}
+.brand em{display:block;margin-top:4px;font-style:normal;font-weight:500;font-size:9.5px;letter-spacing:.14em;color:var(--ink3)}
+h1{margin:20px 0 0;font-size:25px;font-weight:700;letter-spacing:-.032em;line-height:1.2}
+.meta{margin:9px 0 0;font-size:12px;color:var(--ink3)}
+.goals{margin:19px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.g{display:inline-flex;align-items:center;gap:7px}
+.g .nm{font-size:13px;color:var(--ink2)}
+.g .dd{font-size:10.5px;line-height:1;font-weight:700;color:#FCFDFD;background:var(--slate);border-radius:4px;padding:4px 6px 5px;letter-spacing:.02em}
+.g .dd.d0{background:var(--sage)}
+.g .dt{font-size:11.5px;color:var(--ink3)}
+.motto{margin:14px 0 0;font-size:13.5px;font-weight:700;color:var(--slate);line-height:1.5;display:flex;align-items:baseline;gap:8px}
+.motto:before{content:"";width:14px;height:1px;background:rgba(67,86,106,.35);flex:none;transform:translateY(-3px)}
+.sums{margin:24px 0 0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.s .k{display:block;font-size:10.5px;letter-spacing:.05em;color:var(--ink3)}
+.s .v{display:block;margin-top:5px;font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.s .v b{font-size:11.5px;font-weight:500;color:var(--ink3);margin-left:2px}
+.toolbar{margin:26px 0 0;padding:13px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:27px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:#FFF;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer}
+.chip:hover{border-color:#D7DBD4;color:var(--ink)}
+.chip.on{border-color:#B9C6BC;background:#FAFCFA;color:var(--slate);font-weight:700}
+.spacer{flex:1 1 10px}
+.tbtn{height:27px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:#FFF;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.tbtn:hover{border-color:#D7DBD4;color:var(--ink)}
+.hint{margin:9px 0 0;font-size:10.5px;line-height:1.7;color:#A6ACB2}
+.mon{margin:30px 0 0}
+.mon h2{margin:0;font-size:14px;font-weight:700;letter-spacing:-.012em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mon h2 small{font-size:11px;font-weight:500;color:var(--ink3);letter-spacing:0}
+.day{margin:14px 0 0;padding:0 0 14px;border-bottom:1px solid var(--line2)}
+.day:last-child{border-bottom:0;padding-bottom:2px}
+.dh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.dh .d{font-size:14px;font-weight:700;letter-spacing:-.015em}
+.dh .w{font-size:11px;color:var(--ink3)}
+.dh .st{font-size:11.5px;font-weight:700;color:var(--sage)}
+.dh .pc{margin-left:auto;font-size:11.5px;color:var(--ink2)}
+.bar{height:3px;background:#EFF1EC;border-radius:99px;margin:7px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:99px}
+.grp{margin:11px 0 0}
+.grp h3{margin:0 0 2px;font-size:10.5px;font-weight:500;letter-spacing:.05em;color:var(--ink3)}
+.grp ul{margin:0;padding:0;list-style:none}
+.grp li{display:flex;align-items:baseline;gap:8px;padding:2px 0;font-size:13px;letter-spacing:-.012em}
+.grp li .ck{flex:none;width:12px;text-align:center;color:#C3CBC1;font-size:11px}
+.grp li.on .ck{color:var(--sage)}
+.grp li .t{min-width:0}
+.grp li.on .t{color:var(--ink3)}
+.grp li .m{margin-left:auto;flex:none;padding-left:14px;font-size:11px;color:var(--ink3)}
+.memo{margin:11px 0 0;padding:9px 12px;border-left:2px solid var(--line);background:#FCFDFC;font-size:12px;line-height:1.85;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.memo .mk{display:block;margin-bottom:2px;font-size:10px;letter-spacing:.05em;color:var(--ink3)}
+.empty{padding:26px 0 8px;font-size:13px;line-height:1.8;color:var(--ink3)}
+.foot{margin:34px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:10.5px;line-height:1.8;letter-spacing:.03em;color:#B3B9BE;text-align:center}
+@media (max-width:700px){.sheet{margin:0;padding:24px 20px 22px;box-shadow:none}.sums{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}h1{font-size:21px}.dh .pc{margin-left:0}}
+@media print{body{background:#FFF;font-size:11px;padding:0}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.toolbar,.hint{display:none!important}.mon{margin-top:18px}.mon h2{font-size:12.5px;break-after:avoid;page-break-after:avoid}.day{margin-top:10px;padding-bottom:10px;break-inside:avoid;page-break-inside:avoid}.dh{break-after:avoid;page-break-after:avoid}.grp{margin-top:8px;break-inside:avoid;page-break-inside:avoid}.grp li{font-size:11px}.memo{font-size:10.5px;break-inside:avoid;page-break-inside:avoid}.foot{margin-top:20px}}`;
+
+/* 보관본 안에서 움직이는 부분 — 과목·상태 필터, 정렬, 인쇄 (바깥 파일 없이) */
+var ARCHIVE_JS = String.raw`(function(){
+  var days = [].slice.call(document.querySelectorAll('.day'));
+  var subj = 'all', stat = 'all', asc = false, saved = null;
+  function all(sel, root){ return [].slice.call((root || document).querySelectorAll(sel)); }
+  function apply(){
+    days.forEach(function(d){
+      var vis = 0;
+      all('.grp', d).forEach(function(g){
+        var n = 0;
+        all('li', g).forEach(function(li){
+          var okS = subj === 'all' || li.getAttribute('data-subj') === subj;
+          var okT = stat === 'all' || (stat === 'done' ? li.getAttribute('data-done') === '1' : li.getAttribute('data-done') === '0');
+          var on = okS && okT;
+          li.hidden = !on;
+          if(on) n++;
+        });
+        g.hidden = n === 0;
+        if(n) vis++;
+      });
+      d.hidden = (subj !== 'all' || stat !== 'all') && vis === 0;
+    });
+    all('.mon').forEach(function(m){
+      m.hidden = !all('.day', m).some(function(d){ return !d.hidden; });
+    });
+  }
+  function pick(box, sel){
+    if(!box) return;
+    all('.chip', box).forEach(function(c){ c.classList.toggle('on', c === box.querySelector(sel)); });
+  }
+  function sortDays(){
+    var main = document.getElementById('days');
+    if(!main) return;
+    var secs = all('.mon', main);
+    function by(attr){
+      return function(a, b){
+        var x = a.getAttribute(attr), y = b.getAttribute(attr);
+        if(x === y) return 0;
+        return asc ? (x < y ? -1 : 1) : (x > y ? -1 : 1);
+      };
+    }
+    secs.sort(by('data-mon'));
+    secs.forEach(function(s){
+      all('.day', s).sort(by('data-date')).forEach(function(d){ s.appendChild(d); });
+      main.appendChild(s);
+    });
+    var b = document.getElementById('sortBtn');
+    if(b) b.textContent = asc ? '정렬 · 오래된순' : '정렬 · 최신순';
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var b = t.closest('.chip, .tbtn');
+    if(!b) return;
+    if(b.hasAttribute('data-subj')){
+      subj = b.getAttribute('data-subj');
+      pick(document.getElementById('subjChips'), '[data-subj="' + subj + '"]');
+      apply(); return;
+    }
+    if(b.hasAttribute('data-stat')){
+      stat = b.getAttribute('data-stat');
+      pick(document.getElementById('statChips'), '[data-stat="' + stat + '"]');
+      apply(); return;
+    }
+    if(b.id === 'sortBtn'){ asc = !asc; sortDays(); return; }
+    if(b.id === 'printBtn'){ window.print(); return; }
+  });
+  window.addEventListener('beforeprint', function(){
+    saved = { s: subj, t: stat };
+    subj = 'all'; stat = 'all';
+    pick(document.getElementById('subjChips'), '[data-subj="all"]');
+    pick(document.getElementById('statChips'), '[data-stat="all"]');
+    apply();
+  });
+  window.addEventListener('afterprint', function(){
+    if(!saved) return;
+    subj = saved.s; stat = saved.t; saved = null;
+    pick(document.getElementById('subjChips'), '[data-subj="' + subj + '"]');
+    pick(document.getElementById('statChips'), '[data-stat="' + stat + '"]');
+    apply();
+  });
+})();`;
+
+function minText(min){
+  var m = Math.max(0, parseInt(min, 10) || 0);
+  if(!m) return '0분';
+  var h = Math.floor(m / 60), r = m % 60;
+  return h ? (h + '시간' + (r ? ' ' + r + '분' : '')) : (r + '분');
+}
+function fmtDot(k){
+  var d = parseKey(k);
+  return d ? (d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.') : '';
+}
+/* 보관본에 담을 날 — 공부 목록·메모·순공시간이 하나라도 있는 날만, 최신순 */
+function archiveDays(){
+  var out = [];
+  Object.keys(state.days).forEach(function(k){
+    var d = state.days[k];
+    if(!d || !parseKey(d.date)) return;
+    var tasks = (d.tasks || []).filter(function(t){ return t && t.title; });
+    var memo = String(d.memo || '').trim();
+    var study = studyOf(d);
+    if(!tasks.length && !memo && !study) return;
+    var done = 0;
+    tasks.forEach(function(t){ if(t.done) done++; });
+    out.push({
+      date: d.date, tasks: tasks, done: done, total: tasks.length,
+      study: study, memo: memo,
+      groups: grouped({ date:d.date, tasks:tasks })
+    });
+  });
+  out.sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  return out;
+}
+function archiveDayHTML(d, p){
+  var pct = d.total ? Math.round(d.done / d.total * 100) : 0;
+  var h = '<article class="day" data-date="' + d.date + '">'
+    + '<div class="dh"><span class="d num">' + (p.getMonth() + 1) + '월 ' + p.getDate() + '일</span>'
+    +   '<span class="w">' + DAYN[p.getDay()] + '요일</span>'
+    +   (d.study ? '<span class="st num">순공 ' + minText(d.study) + '</span>' : '')
+    +   '<span class="pc num">' + (d.total ? (d.done + ' / ' + d.total + ' · ' + pct + '%') : '공부 목록 없음') + '</span>'
+    + '</div>'
+    + (d.total ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '');
+  d.groups.forEach(function(g){
+    h += '<div class="grp"><h3>' + esc(g.subject) + '</h3><ul>'
+      + g.tasks.map(function(t){
+          return '<li' + (t.done ? ' class="on"' : '') + ' data-done="' + (t.done ? '1' : '0') + '" data-subj="' + esc(g.subject) + '">'
+            + '<span class="ck">' + (t.done ? '✓' : '□') + '</span>'
+            + '<span class="t">' + esc(t.title) + '</span>'
+            + (t.min ? '<span class="m num">' + esc(t.min) + '분</span>' : '')
+            + '</li>';
+        }).join('')
+      + '</ul></div>';
+  });
+  if(d.memo) h += '<div class="memo"><span class="mk">메모</span>' + esc(d.memo) + '</div>';
+  return h + '</article>';
+}
+function archiveHTML(faces){
+  var list = archiveDays();
+  var rec = list.length, studyTotal = 0, doneTotal = 0, allTotal = 0, subs = [];
+  list.forEach(function(d){
+    studyTotal += d.study; doneTotal += d.done; allTotal += d.total;
+    d.groups.forEach(function(g){ if(subs.indexOf(g.subject) < 0) subs.push(g.subject); });
+  });
+  subs.sort(function(a, b){
+    var ia = state.subjects.indexOf(a), ib = state.subjects.indexOf(b);
+    if(ia < 0) ia = 999;
+    if(ib < 0) ib = 999;
+    return ia - ib;
+  });
+  var pct = allTotal ? Math.round(doneTotal / allTotal * 100) : 0;
+  var now = new Date();
+  var goals = (state.goals || []).filter(function(g){ return g && (g.name || g.date); }).slice(0, 3);
+  var goalBlock = goals.length
+    ? goals.map(function(g){
+        var dd = ddayText(g.date);
+        return '<span class="g"><span class="nm">' + esc(g.name || '시험') + '</span>'
+          + (dd ? '<span class="dd num' + (dd === 'D-DAY' ? ' d0' : '') + '">' + dd + '</span>' : '')
+          + (g.date ? '<span class="dt num">' + fmtDot(g.date) + '</span>' : '')
+          + '</span>';
+      }).join('')
+    : '<span class="g"><span class="nm" style="color:#B0B6BB">시험 목표 없음</span></span>';
+  var motto = String(state.motto || '').trim();
+
+  var html = '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>planA 보관본 · ' + keyOf(now) + '</title>'
+    + '<meta name="description" content="planA 스터디 플래너 공부 기록 보관본 — 인터넷 없이 이 파일 하나로 열립니다.">'
+    + '<style>\n' + (faces || '') + '\n' + ARCHIVE_CSS + '\n</style>\n</head>\n<body>\n<div class="sheet">'
+    + '<header class="cov">'
+    +   '<div class="brand">planA<em>STUDY LOG</em></div>'
+    +   '<h1>공부 기록 보관본</h1>'
+    +   '<p class="meta">' + fmtDateLong(now) + ' 기준 · 내보낸 날 ' + fmtDot(keyOf(now)) + '</p>'
+    +   '<div class="goals">' + goalBlock + '</div>'
+    +   (motto ? '<p class="motto">' + esc(motto) + '</p>' : '')
+    +   '<div class="sums">'
+    +     '<div class="s"><span class="k">기록한 날</span><span class="v num">' + rec + '<b>일</b></span></div>'
+    +     '<div class="s"><span class="k">총 순공시간</span><span class="v num">' + minText(studyTotal) + '</span></div>'
+    +     '<div class="s"><span class="k">완료 / 전체 공부</span><span class="v num">' + doneTotal + '<b> / ' + allTotal + '</b></span></div>'
+    +     '<div class="s"><span class="k">달성률</span><span class="v num">' + pct + '<b>%</b></span></div>'
+    +   '</div>'
+    + '</header>';
+
+  if(rec){
+    html += '<div class="toolbar">'
+      + '<div class="chips" id="subjChips"><button class="chip on" type="button" data-subj="all">전체 과목</button>'
+      + subs.map(function(s){ return '<button class="chip" type="button" data-subj="' + esc(s) + '">' + esc(s) + '</button>'; }).join('')
+      + '</div><span class="spacer"></span>'
+      + '<div class="chips" id="statChips"><button class="chip on" type="button" data-stat="all">전체</button>'
+      +   '<button class="chip" type="button" data-stat="done">✓ 완료</button>'
+      +   '<button class="chip" type="button" data-stat="todo">□ 남음</button>'
+      + '</div>'
+      + '<button class="tbtn" id="sortBtn" type="button">정렬 · 최신순</button>'
+      + '<button class="tbtn" id="printBtn" type="button">🖨️ 인쇄</button>'
+      + '</div>'
+      + '<p class="hint">과목·상태 필터와 정렬은 아래 목록에만 적용되고, 위 요약은 전체 기록 기준이에요. 인쇄는 필터와 상관없이 전부 나옵니다.</p>';
+  }
+
+  var order = [], byMon = {};
+  list.forEach(function(d){
+    var mon = d.date.slice(0, 7);
+    if(!byMon[mon]){ byMon[mon] = { n:0, study:0, days:[] }; order.push(mon); }
+    byMon[mon].n++;
+    byMon[mon].study += d.study;
+    byMon[mon].days.push(d);
+  });
+  var daysHTML = '';
+  order.forEach(function(mon){
+    var m = byMon[mon], p0 = parseKey(mon + '-01');
+    daysHTML += '<section class="mon" data-mon="' + mon + '">'
+      + '<h2>' + p0.getFullYear() + '년 ' + (p0.getMonth() + 1) + '월 <small>' + m.n + '일 기록'
+      + (m.study ? ' · 순공 ' + minText(m.study) : '') + '</small></h2>'
+      + m.days.map(function(d){ return archiveDayHTML(d, parseKey(d.date)); }).join('')
+      + '</section>';
+  });
+  if(!rec) daysHTML = '<p class="empty">아직 기록이 없어요. 공부를 적은 뒤에 다시 내보내면 날짜별 기록이 여기에 담겨요.</p>';
+
+  html += '<main id="days">' + daysHTML + '</main>'
+    + '<p class="foot">planA · STUDY LOG · 공부 기록 보관본 (' + keyOf(now) + ')<br>'
+    + '이 파일 하나로 인터넷 없이 열리고 인쇄됩니다. 시트 주소·동기화 비밀번호는 담지 않았어요.</p>'
+    + '</div>\n<script>\n' + ARCHIVE_JS + '\n<' + '/script>\n</body>\n</html>';
+  return html;
+}
+function b64blob(buf){
+  var b = new Uint8Array(buf), s = '', i, CH = 0x8000;
+  for(i = 0; i < b.length; i += CH){
+    s += String.fromCharCode.apply(null, b.subarray(i, i + CH));
+  }
+  return btoa(s);
+}
+var FACE_CACHE = null;
+/* 부산단디고딕을 파일 안에 넣는다 — 받지 못하면 시스템 글꼴로 대신 */
+function fontFaces(){
+  if(FACE_CACHE !== null) return Promise.resolve(FACE_CACHE);
+  var jobs = [{ u:'fonts/busanM.woff2', w:500 }, { u:'fonts/busanB.woff2', w:700 }].map(function(f){
+    return fetch(f.u).then(function(r){
+      if(!r || !r.ok) throw new Error('font');
+      return r.arrayBuffer();
+    }).then(function(buf){
+      return '@font-face{font-family:"BusanDandiGothic";src:url(data:font/woff2;base64,' + b64blob(buf) + ') format("woff2");font-weight:' + f.w + ';font-style:normal;font-display:swap}';
+    }).catch(function(){ return ''; });
+  });
+  return Promise.all(jobs).then(function(css){
+    FACE_CACHE = css.filter(function(x){ return !!x; }).join('\n');
+    return FACE_CACHE;
+  }).catch(function(){ return ''; });
+}
+function saveHTMLFile(name, html){
+  try{
+    var blob = new Blob([html], { type:'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 6000);
+    return true;
+  }catch(e){ return false; }
+}
+function exportArchiveHTML(){
+  toast('보관본을 만드는 중…');
+  fontFaces().then(function(faces){
+    var html = '';
+    try{ html = archiveHTML(faces); }catch(e){ toast('보관본을 만들지 못했어요'); return; }
+    var name = 'planA-보관본-' + keyOf(new Date()) + '.html';
+    toast(saveHTMLFile(name, html) ? '📦 보관본을 내보냈어요' : '내보내지 못했어요');
+  });
+}
+
 /* ── 백업 ────────────────────────────────────── */
 function exportJSON(){
   var data = {
@@ -1626,6 +1970,7 @@ document.addEventListener('click', function(e){
   if(act === 'ping'){ commitSyncFields(); pingSheet(); return; }
   if(act === 'syncnow'){ commitSyncFields(); syncNow(true); return; }
   if(act === 'export'){ exportJSON(); return; }
+  if(act === 'archive'){ exportArchiveHTML(); return; }
   if(act === 'import'){ var fi = document.getElementById('fileImport'); if(fi) fi.click(); return; }
 });
 
