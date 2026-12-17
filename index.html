@@ -122,15 +122,12 @@ svg{display:block;flex:none}
 
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:30px;flex:none}
 .sec-head h2{font-size:15px;font-weight:700;letter-spacing:-0.012em}
-.btn-add{height:30px;padding:0 13px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;color:var(--ink-2);background:#FFFFFF;white-space:nowrap}
-.btn-add:hover{border-color:#D7DBD4;color:var(--ink)}
-.btn-add b{font-weight:500;color:var(--ink-3);margin-right:4px}
 
 .groups{margin-top:22px;display:flex;flex-direction:column;gap:28px;padding-bottom:8px}
-.grp-h{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;letter-spacing:.05em;color:var(--ink-3);padding-bottom:6px}
+.grp-h{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;letter-spacing:.05em;color:var(--ink-3);padding:0 0 6px 22px}
 .grp-h .cnt{letter-spacing:0;font-size:11.5px}
 .tasks{display:flex;flex-direction:column}
-.task{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;height:70px}
+.task{display:grid;grid-template-columns:22px 25px minmax(0,1fr) auto;align-items:center;height:70px}
 .chk{width:17px;height:17px;border:1.3px solid #C3C7C2;border-radius:4px;background:#FFFFFF;display:grid;place-items:center;transition:background .12s,border-color .12s}
 .chk svg{opacity:0;transition:opacity .12s}
 .chk.on{background:var(--sage);border-color:var(--sage)}
@@ -141,6 +138,32 @@ svg{display:block;flex:none}
 .task.on .t{color:var(--ink-3)}
 .task .m{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
 .task.on .m{color:#A7ADB3}
+
+/* ── 순서 바꾸기 손잡이 (⋮⋮) : 마우스·손가락·S펜 모두 ── */
+.drag-h{width:22px;height:40px;display:flex;align-items:center;justify-content:flex-start;padding-left:1px;
+  color:#B4BBB4;font-size:15px;line-height:1;letter-spacing:-1.5px;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.drag-h:hover{color:var(--ink-3)}
+.drag-h:active{color:var(--slate)}
+.task.dragging{opacity:.55;background:rgba(67,86,106,.035);border-radius:8px;box-shadow:0 0 0 1px rgba(223,227,220,.9)}
+.task.dragging .drag-h{cursor:grabbing;color:var(--slate)}
+body.is-dragging{cursor:grabbing}
+body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-select:none}
+
+/* ── 바로 입력칸 (추가 버튼 없이 적으면 들어감) ── */
+.qa{margin-top:20px;padding-top:13px;border-top:1px solid var(--line-2);
+  display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center}
+.qa.q0{margin-top:9px;padding-top:0;border-top:0}
+.qa .qa-pl{color:#C6CBC6;font-size:13px;line-height:1;padding-left:1px}
+.qa-f{display:flex;align-items:center;gap:8px;min-width:0}
+.qa-f input{height:34px;min-width:0;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;background:#FFFFFF;
+  font-size:13.5px;letter-spacing:-0.01em;color:var(--ink);outline:0;
+  transition:border-color .12s,box-shadow .12s}
+.qa-f input::placeholder{color:#B6BCC1}
+.qa-f input:focus{border-color:#C3CBC1;box-shadow:0 0 0 3px rgba(111,136,120,.09)}
+.qa-f .qsn{flex:0 0 84px;width:84px}
+.qa-f .qtt{flex:1 1 auto}
+.qa-f .qmn{flex:0 0 46px;width:46px;padding:0 8px}
 
 /* 오른쪽 열 */
 .side-h{font-size:11.5px;letter-spacing:.05em;color:var(--ink-3)}
@@ -171,7 +194,6 @@ svg{display:block;flex:none}
 
 /* 빈 상태 */
 .empty{padding:34px 0 10px;color:var(--ink-3);font-size:13.5px;line-height:1.8}
-.empty .eb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;margin-top:12px;border:1px solid var(--line);border-radius:7px;background:#FFFFFF;color:var(--ink-2);font-size:12.5px}
 
 /* ══════════ 주간 ══════════ */
 .week{margin-top:6px;padding-right:6px;padding-bottom:4px}
@@ -335,10 +357,15 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .hr{margin-top:14px}
   .bodyt{margin-top:14px}
   .sec-head h2{font-size:14px}
-  .btn-add{height:28px;font-size:12px;padding:0 11px}
   .groups{margin-top:16px;gap:19px}
-  .grp-h{font-size:11px;padding-bottom:3px}
-  .task{grid-template-columns:23px minmax(0,1fr) auto;height:54px}
+  .grp-h{font-size:11px;padding:0 0 3px 20px}
+  .task{grid-template-columns:20px 23px minmax(0,1fr) auto;height:54px}
+  .drag-h{width:20px;height:34px;font-size:14px}
+  .qa{grid-template-columns:20px minmax(0,1fr);margin-top:16px;padding-top:11px}
+  .qa-f{gap:6px}
+  .qa-f input{height:36px;font-size:16px;padding:0 9px}
+  .qa-f .qsn{flex:0 0 68px;width:68px}
+  .qa-f .qmn{flex:0 0 42px;width:42px;padding:0 7px}
   .chk{width:16px;height:16px}
   .task .t{font-size:14.5px}
   .task .m{font-size:11.5px}
@@ -596,15 +623,20 @@ function taskOrd(day){
 }
 function subjName(t){ return (t.subject && t.subject.trim()) || '기타'; }
 function grouped(day){
+  /* 과목 묶음은 그대로 두고, 묶음끼리의 차례는 맨 앞(우선순위가 가장 높은) 항목의 ord를 따른다.
+     → ⋮⋮ 로 끌어 올린 항목이 앞으로 가면 그 과목 묶음도 같이 올라간다. */
   var order = [], map = {};
-  function push(s){ if(!map[s]){ map[s] = []; order.push(s); } }
-  state.subjects.forEach(function(s){ if(s) push(s); });
-  day.tasks.forEach(function(t){ push(subjName(t)); });
-  day.tasks.forEach(function(t){ map[subjName(t)].push(t); });
-  order.forEach(function(s){
-    map[s].sort(function(a,b){ return ts(a.ord) - ts(b.ord); });
+  day.tasks.forEach(function(t){
+    var s = subjName(t);
+    if(!map[s]){ map[s] = []; order.push(s); }
+    map[s].push(t);
   });
-  return order.filter(function(s){ return map[s].length; }).map(function(s){ return { subject:s, tasks:map[s] }; });
+  var out = order.filter(function(s){ return map[s].length; }).map(function(s){
+    map[s].sort(function(a,b){ return ts(a.ord) - ts(b.ord); });
+    return { subject:s, tasks:map[s], top:ts(map[s][0] && map[s][0].ord) };
+  });
+  out.sort(function(a,b){ return a.top - b.top; });
+  return out.map(function(g){ return { subject:g.subject, tasks:g.tasks }; });
 }
 function progressOf(day){
   var total = day.tasks.length, done = 0;
@@ -668,6 +700,7 @@ var weekAnchor = keyOf(mondayOf(new Date()));
 var goalDrafts = (state.goals && state.goals.length) ? 0 : 1;   // 설정 화면의 빈 입력줄 수
 var modalDate = null;
 var memoDraft = '';
+var qaDraft = { subj:'', title:'', min:'' };   // 바로 입력칸에 치던 값 (다시 그려도 남긴다)
 var dlg = null;          // { date, id }
 var dlgTimer = null;
 var toastTimer = null;
@@ -710,12 +743,29 @@ function mottoHTML(){
 
 function taskRowHTML(t, dateKey){
   var on = !!t.done;
-  return '<li class="task' + (on ? ' on' : '') + '">'
+  return '<li class="task' + (on ? ' on' : '') + '" data-id="' + esc(t.id) + '">'
+    + '<span class="drag-h" title="끌어서 순서 바꾸기" aria-hidden="true">⋮⋮</span>'
     + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"'
     + ' data-act="toggle" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="완료 표시">' + CHK + '</button>'
     + '<button class="tbtn" data-act="edit" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="수정"><span class="t">' + esc(t.title) + '</span></button>'
     + '<span class="m num">' + (t.min ? esc(t.min) + '분' : '') + '</span>'
     + '</li>';
+}
+
+/* 바로 입력칸 — 버튼 없이 적고 Enter(또는 칸에서 나가기)로 목록에 들어간다 */
+function quickAddHTML(day){
+  var has = !!(day && day.tasks && day.tasks.length);
+  var opts = state.subjects.map(function(s){ return '<option value="' + esc(s) + '"></option>'; }).join('');
+  return '<div class="qa' + (has ? '' : ' q0') + '" id="qa">'
+    + '<span class="qa-pl" aria-hidden="true">+</span>'
+    + '<div class="qa-f">'
+    +   '<input id="qaSubj" class="qsn" type="text" maxlength="24" placeholder="과목" autocomplete="off" spellcheck="false"'
+    +     (opts ? ' list="qaSubjList"' : '') + ' aria-label="과목" value="' + esc(qaDraft.subj) + '">'
+    +   (opts ? '<datalist id="qaSubjList">' + opts + '</datalist>' : '')
+    +   '<input id="qaTitle" class="qtt" type="text" maxlength="80" placeholder="공부 내용" autocomplete="off" enterkeyhint="done" aria-label="공부 내용" value="' + esc(qaDraft.title) + '">'
+    +   '<input id="qaMin" class="qmn num" type="text" inputmode="numeric" maxlength="3" placeholder="분" autocomplete="off" enterkeyhint="done" aria-label="소요 예상 시간(분)" value="' + esc(qaDraft.min) + '">'
+    + '</div>'
+    + '</div>';
 }
 
 function todayHTML(){
@@ -727,8 +777,7 @@ function todayHTML(){
 
   var list = '';
   if(!day.tasks.length){
-    list = '<div class="empty">이 날의 공부 기록이 아직 없어요.'
-      + '<br><button class="eb" data-act="add-task" data-date="' + curDate + '">+ 오늘 공부 추가</button></div>';
+    list = '<div class="empty">이 날의 공부 기록이 아직 없어요.</div>';
   }else{
     list = '<div class="groups">' + gs.map(function(g){
       var done = g.tasks.filter(function(t){ return t.done; }).length;
@@ -753,10 +802,9 @@ function todayHTML(){
   + '<div class="hr"></div>'
   + '<div class="bodyt">'
   +   '<section class="col-list scroll">'
-  +     '<div class="sec-head"><h2>오늘 공부할 목록</h2>'
-  +       (day.tasks.length ? '<button class="btn-add" data-act="add-task" data-date="' + curDate + '"><b>+</b>추가</button>' : '')
-  +       '</div>'
+  +     '<div class="sec-head"><h2>오늘 공부할 목록</h2></div>'
   +     list
+  +     quickAddHTML(day)
   +   '</section>'
   +   '<aside class="col-side">'
   +     '<div class="side-h">순공시간</div>'
@@ -806,6 +854,94 @@ function refreshToday(){
   var e2 = document.getElementById('pPct'); if(e2) e2.textContent = p.pct + '%';
   var e3 = document.getElementById('pBar'); if(e3) e3.style.width = p.pct + '%';
   var den = m.querySelector('.pden'); if(den) den.textContent = '/ ' + p.total;
+}
+
+/* ── 바로 입력칸 : 적으면 알아서 들어가고, 빈 칸만 건드리면 저장하지 않는다 ── */
+var qaBusy = false;
+function qaValue(id){ var el = document.getElementById(id); return el ? String(el.value || '') : ''; }
+function qaRead(){
+  var min = parseInt(qaValue('qaMin').replace(/[^0-9]/g, ''), 10);
+  return {
+    subj: qaValue('qaSubj').trim().slice(0, 24),
+    title: qaValue('qaTitle').trim().slice(0, 80),
+    min: (isFinite(min) && min > 0) ? Math.min(min, 600) : ''
+  };
+}
+function qaCommit(focusNext){
+  if(qaBusy) return false;
+  var v = qaRead();
+  if(!v.title){
+    /* 실수로 빈 칸만 건드렸을 땐 저장하지 않고, 치던 값도 건드리지 않는다 */
+    if(focusNext){ var t0 = document.getElementById('qaTitle'); if(t0) t0.focus(); }
+    return false;
+  }
+  qaBusy = true;
+  var day = getDay(curDate, true);
+  day.tasks.push({
+    id: uid(), subject: v.subj, title: v.title, min: v.min,
+    done: false, ord: taskOrd(day), updatedAt: Date.now()
+  });
+  if(v.subj && state.subjects.indexOf(v.subj) < 0){
+    state.subjects.push(v.subj);
+    state.subjectsUpdatedAt = Date.now();
+  }
+  touch(day);
+  qaDraft = { subj:'', title:'', min:'' };
+  render();
+  qaBusy = false;
+  var next = document.getElementById('qaTitle');
+  if(next){ try{ next.focus(); }catch(e){} }
+  return true;
+}
+/* 날짜·탭을 옮기기 전에 치던 값을 지금 날짜에 넣어 둔다 */
+function qaFlush(){
+  if(document.getElementById('qa')) qaCommit(false);
+  qaDraft = { subj:'', title:'', min:'' };
+}
+
+/* ── 순서 바꾸기 : 왼쪽 ⋮⋮ 를 끌어 위·아래로 (PC 마우스 · 손가락 · S펜 공통 PointerEvents) ── */
+var dragState = null;
+function dragRows(){ return Array.prototype.slice.call(document.querySelectorAll('.groups .task')); }
+function dragMove(y){
+  if(!dragState) return;
+  var li = dragState.li;
+  var rows = dragRows().filter(function(r){ return r !== li; });
+  if(!rows.length) return;
+  var target = null;
+  for(var i = 0; i < rows.length; i++){
+    var b = rows[i].getBoundingClientRect();
+    if(y < b.top + b.height / 2){ target = rows[i]; break; }
+  }
+  if(target){
+    if(target !== li.nextSibling) target.parentNode.insertBefore(li, target);
+  }else{
+    var last = rows[rows.length - 1];
+    if(last.nextElementSibling !== li) last.parentNode.appendChild(li);
+  }
+}
+function endDrag(e, commit){
+  if(!dragState) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
+  var st = dragState;
+  dragState = null;
+  st.li.classList.remove('dragging');
+  document.body.classList.remove('is-dragging');
+  if(!st.moved) return;
+  var day = getDay(curDate, false);
+  if(!commit || !day){ render(); return; }
+  var byId = {};
+  day.tasks.forEach(function(t){ byId[t.id] = t; });
+  var rows = dragRows();
+  var base = Date.now();
+  rows.forEach(function(r, i){
+    var t = byId[r.dataset.id];
+    if(!t) return;
+    t.ord = base + i * 10;
+    t.updatedAt = base;
+  });
+  touch(day);
+  render();
+  toast('순서를 바꿨어요');
 }
 
 /* ── 주간 ────────────────────────────────────── */
@@ -981,6 +1117,7 @@ function render(){
   }
 }
 function goto(v){
+  if(view === 'today' && v !== 'today') qaFlush();
   view = v;
   if(v === 'today') curDate = curDate || todayKey();
   render();
@@ -1867,9 +2004,9 @@ document.addEventListener('click', function(e){
   var id = el.dataset.id;
   var dv = el.dataset.date;
 
-  if(act === 'prev-day'){ curDate = keyOf(addDays(parseKey(curDate), -1)); view = 'today'; render(); fillMemo(); return; }
-  if(act === 'next-day'){ curDate = keyOf(addDays(parseKey(curDate), 1)); view = 'today'; render(); fillMemo(); return; }
-  if(act === 'today'){ curDate = todayKey(); view = 'today'; render(); fillMemo(); return; }
+  if(act === 'prev-day'){ qaFlush(); curDate = keyOf(addDays(parseKey(curDate), -1)); view = 'today'; render(); fillMemo(); return; }
+  if(act === 'next-day'){ qaFlush(); curDate = keyOf(addDays(parseKey(curDate), 1)); view = 'today'; render(); fillMemo(); return; }
+  if(act === 'today'){ qaFlush(); curDate = todayKey(); view = 'today'; render(); fillMemo(); return; }
   if(act === 'prev-week'){ weekAnchor = keyOf(addDays(parseKey(weekAnchor), -7)); render(); return; }
   if(act === 'next-week'){ weekAnchor = keyOf(addDays(parseKey(weekAnchor), 7)); render(); return; }
   if(act === 'this-week'){ weekAnchor = keyOf(mondayOf(new Date())); render(); return; }
@@ -2000,6 +2137,16 @@ document.addEventListener('keydown', function(e){
     if(dlg){ closeDlg(); return; }
     if(modalDate){ closeModal(); return; }
   }
+  /* 바로 입력칸 : Enter 로 바로 넣기 (한글 조합 중 Enter는 넘긴다) */
+  var tg = e.target;
+  if(tg && (tg.id === 'qaSubj' || tg.id === 'qaTitle' || tg.id === 'qaMin')){
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter' || e.keyCode === 13){
+      e.preventDefault();
+      qaCommit(true);
+      return;
+    }
+  }
   if(e.key === 'Enter' && e.target && e.target.id === 'newSubj'){
     e.preventDefault();
     var b = document.querySelector('[data-act="subj-add"]');
@@ -2010,6 +2157,11 @@ document.addEventListener('keydown', function(e){
 document.addEventListener('input', function(e){
   var t = e.target;
   if(!t || !t.id) return;
+  if(t.id === 'qaSubj' || t.id === 'qaTitle' || t.id === 'qaMin'){
+    if(t.id === 'qaMin') t.value = t.value.replace(/[^0-9]/g, '').slice(0, 3);
+    qaDraft = { subj: qaValue('qaSubj'), title: qaValue('qaTitle'), min: qaValue('qaMin') };
+    return;
+  }
   if(t.id === 'memoField'){
     var day = getDay(t.dataset.date, true);
     day.memo = t.value;
@@ -2047,6 +2199,50 @@ document.addEventListener('input', function(e){
     return;
   }
 });
+
+/* 바로 입력칸에서 포커스가 바깥으로 나가면 그때 넣는다 (빈 칸이면 아무 일 없음) */
+document.addEventListener('focusout', function(e){
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(t.id !== 'qaSubj' && t.id !== 'qaTitle' && t.id !== 'qaMin') return;
+  var to = e.relatedTarget;
+  if(to && to.closest && to.closest('#qa')) return;
+  setTimeout(function(){
+    if(qaBusy) return;
+    var row = document.getElementById('qa');
+    if(!row) return;
+    var a = document.activeElement;
+    if(a && a.closest && a.closest('#qa')) return;
+    qaCommit(false);
+  }, 0);
+});
+
+/* 순서 바꾸기 — 문서 단위 포인터 처리 (다시 그려도 이벤트가 살아 있음) */
+document.addEventListener('pointerdown', function(e){
+  var h = e.target && e.target.closest ? e.target.closest('.drag-h') : null;
+  if(!h) return;
+  var li = h.closest('.task');
+  if(!li) return;
+  if(e.button !== undefined && e.button > 0) return;
+  e.preventDefault();
+  dragState = { li:li, id:e.pointerId, y:e.clientY, moved:false };
+  try{ h.setPointerCapture(e.pointerId); }catch(err){}
+  li.classList.add('dragging');
+  document.body.classList.add('is-dragging');
+}, { passive:false });
+
+document.addEventListener('pointermove', function(e){
+  if(!dragState || e.pointerId !== dragState.id) return;
+  if(!dragState.moved && Math.abs(e.clientY - dragState.y) > 4){
+    dragState.moved = true;
+  }
+  if(!dragState.moved) return;
+  e.preventDefault();
+  dragMove(e.clientY);
+}, { passive:false });
+
+document.addEventListener('pointerup', function(e){ endDrag(e, true); });
+document.addEventListener('pointercancel', function(e){ endDrag(e, false); });
 
 document.addEventListener('change', function(e){
   var t = e.target;
