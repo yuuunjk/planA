@@ -280,6 +280,40 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 .set-note{margin-top:13px;font-size:11.5px;line-height:1.75;color:#A6ACB2}
 .foot{margin-top:26px;font-size:10.5px;letter-spacing:.08em;color:#B3B9BE;text-align:center}
 
+/* ── 강의 바로가기 : 오늘 오른쪽 열(메모 아래) 버튼 ── */
+.lk-blk{margin-top:0}
+.lk-lbl{margin-top:26px}
+.lk-btns{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.lk-btn{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 11px 0 12px;text-decoration:none;
+  border:1px solid var(--line);border-radius:8px;background:#FFFFFF;
+  font-size:13.5px;letter-spacing:-0.01em;color:var(--ink-2);
+  transition:border-color .12s,color .12s,background .12s}
+.lk-btn .lk-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-btn .lk-ar{flex:none;color:#BFC5C0;transition:color .12s}
+.lk-btn:hover{border-color:#D7DBD4;color:var(--ink);background:#FEFEFC}
+.lk-btn:hover .lk-ar{color:var(--sage)}
+.lk-btn:active{background:#FAFBF9}
+
+/* ── 강의 바로가기 : 설정에서 등록·순서·삭제 ── */
+.lk-add{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;gap:12px;align-items:end}
+.lk-add .btn{height:38px}
+.lk-list{margin-top:6px}
+.lk-empty{margin-top:16px;font-size:12.5px;color:#B6BCC1}
+.lk-row{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;align-items:center;gap:2px;
+  min-height:46px;border-bottom:1px solid var(--line-2)}
+.lk-row:first-child{border-top:1px solid var(--line-2)}
+.lk-row .drag-h{height:46px}
+.lk-tx{min-width:0;padding:7px 4px 7px 0}
+.lk-tx b{display:block;font-weight:500;font-size:13.5px;letter-spacing:-0.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-tx i{display:block;margin-top:2px;font-style:normal;font-size:11px;letter-spacing:.01em;color:#B0B6BB;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-del{width:30px;height:40px;border-radius:8px;display:grid;place-items:center;color:#C6CBC6;line-height:1}
+.lk-del:hover{color:#9C5A52;background:rgba(156,90,82,.06)}
+.lk-del:active{color:#9C5A52;background:rgba(156,90,82,.1)}
+.lk-row.dragging{opacity:.55;background:rgba(67,86,106,.035);border-radius:8px}
+.lk-row.dragging .drag-h{cursor:grabbing;color:var(--slate)}
+
 /* ══════════ 하단 탭(폰) · 모달 ══════════ */
 .tabs{display:none}
 .veil{position:fixed;inset:0;background:rgba(28,32,36,.18);display:grid;place-items:center;z-index:30;padding:20px}
@@ -345,6 +379,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .side-div{display:none}
   .memo{min-height:110px;font-size:13px;line-height:1.9}
   .memo-lbl{margin-top:18px}
+  .lk-lbl{margin-top:18px}
   .week{margin-top:6px}
   .wrow{grid-template-columns:84px minmax(0,1fr) auto;min-height:78px}
   .wi span.tx{max-width:220px}
@@ -387,6 +422,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .bar{margin-top:10px;height:3px}
   .memo-lbl{margin-top:14px}
   .memo{margin-top:8px;font-size:12.5px;line-height:1.85;min-height:96px}
+  .lk-lbl{margin-top:16px}
+  .lk-btns{margin-top:8px;gap:6px}
+  .lk-btn{min-height:42px;font-size:14px}
+  .lk-add{grid-template-columns:minmax(0,1fr);gap:10px}
+  .lk-add .btn{width:100%}
+  .lk-row{min-height:50px}
   .empty{font-size:13px;padding:24px 0 6px}
   .week{margin-top:2px}
   .wrow{grid-template-columns:60px minmax(0,1fr) auto;min-height:64px;column-gap:10px}
@@ -517,7 +558,7 @@ function ddayText(dateStr){
 /* ── 상태 ────────────────────────────────────── */
 function blankState(){
   return { v:1, goals:[], goalsUpdatedAt:0, motto:'', mottoUpdatedAt:0,
-           subjects:[], subjectsUpdatedAt:0, days:{} };
+           subjects:[], subjectsUpdatedAt:0, links:[], linksUpdatedAt:0, days:{} };
 }
 function normGoal(g){
   if(!g || typeof g !== 'object') return null;
@@ -534,6 +575,41 @@ function normGoals(list){
     if(n && out.length < 3) out.push(n);
   });
   return out;
+}
+/* 강의 바로가기 주소 — http(s) 만 통과. 스킴이 없으면 https:// 를 붙이고, javascript: 등은 버린다 */
+function safeURL(raw){
+  var s = String(raw == null ? '' : raw).trim();
+  if(!s) return '';
+  s = s.replace(/^(https?):\/+/, function(m, p){ return p.toLowerCase() + '://'; });
+  if(!/^[a-z][a-z0-9+.\-]*:/i.test(s)){
+    s = 'https://' + s.replace(/^\/+/, '');
+  }else if(!/^https?:\/\//i.test(s)){
+    return '';
+  }
+  try{
+    var u = new URL(s);
+    if(u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    if(!u.hostname || u.hostname.indexOf('.') < 0) return '';
+    return u.href;
+  }catch(e){ return ''; }
+}
+function normLink(l){
+  if(!l || typeof l !== 'object') return null;
+  var title = String(l.title || '').trim().slice(0,48);
+  var url = safeURL(l.url);
+  if(!title || !url) return null;
+  return { id:String(l.id || uid()), title:title, url:url, updatedAt:ts(l.updatedAt) };
+}
+function normLinks(list){
+  var out = [], seen = {};
+  (Array.isArray(list) ? list : []).forEach(function(l){
+    var n = normLink(l);
+    if(!n) return;
+    if(seen[n.id]) n.id = uid();
+    seen[n.id] = 1;
+    out.push(n);
+  });
+  return out.slice(0, 30);
 }
 function normTask(t){
   if(!t || typeof t !== 'object') return null;
@@ -591,6 +667,10 @@ function normState(o){
     });
   }
   st.subjectsUpdatedAt = ts(o.subjectsUpdatedAt);
+  if(Array.isArray(o.links)){
+    st.links = normLinks(o.links);
+    st.linksUpdatedAt = ts(o.linksUpdatedAt);
+  }
   if(o.days && typeof o.days === 'object'){
     Object.keys(o.days).forEach(function(k){
       var d = normDay(o.days[k]);
@@ -779,6 +859,25 @@ function quickAddHTML(day){
     + '</div>';
 }
 
+/* 오늘 화면 오른쪽 · 메모 아래에 뜨는 강의 바로가기 버튼 (등록한 순서 그대로) */
+function linkHost(l){
+  try{ return new URL(l.url).hostname.replace(/^www\./, ''); }catch(e){ return ''; }
+}
+function linkButtonsHTML(){
+  var list = state.links || [];
+  if(!list.length) return '';
+  return '<div class="lk-blk">'
+    + '<div class="side-div"></div>'
+    + '<div class="side-h lk-lbl">강의 바로가기</div>'
+    + '<div class="lk-btns">' + list.map(function(l){
+        return '<a class="lk-btn" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc(l.title) + '">'
+          + '<span class="lk-nm">' + esc(l.title) + '</span>'
+          + '<svg class="lk-ar" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5L4 12"/></svg>'
+          + '</a>';
+      }).join('') + '</div>'
+    + '</div>';
+}
+
 function todayHTML(){
   var day = getDay(curDate, false) || { date:curDate, tasks:[], memo:'', memoUpdatedAt:0, studyMin:0, studyUpdatedAt:0, del:{}, updatedAt:0 };
   var gs = grouped(day);
@@ -830,6 +929,7 @@ function todayHTML(){
   +       '<div class="side-h memo-lbl">메모</div>'
   +       '<textarea class="memo scroll" id="memoField" data-date="' + curDate + '" placeholder="오늘의 메모"></textarea>'
   +     '</div>'
+  +     linkButtonsHTML()
   +   '</aside>'
   + '</div>';
 }
@@ -962,6 +1062,48 @@ function endDrag(e, commit){
 }
 
 /* ── 주간 ────────────────────────────────────── */
+/* ── 강의 바로가기 순서 바꾸기 : 왼쪽 ⋮⋮ 를 끌어 위·아래로 (PC 마우스 · 손가락 · S펜 공통) ── */
+var lkDrag = null;
+function lkRows(){ return Array.prototype.slice.call(document.querySelectorAll('#linkList .lk-row')); }
+function lkMove(y){
+  if(!lkDrag) return;
+  var row = lkDrag.row;
+  var rows = lkRows().filter(function(r){ return r !== row; });
+  if(!rows.length) return;
+  var target = null;
+  for(var i = 0; i < rows.length; i++){
+    var b = rows[i].getBoundingClientRect();
+    if(y < b.top + b.height / 2){ target = rows[i]; break; }
+  }
+  if(target){
+    if(target !== row.nextSibling) target.parentNode.insertBefore(row, target);
+  }else{
+    var last = rows[rows.length - 1];
+    if(last.nextElementSibling !== row) last.parentNode.appendChild(row);
+  }
+}
+function lkEnd(e, commit){
+  if(!lkDrag) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== lkDrag.id) return;
+  var st = lkDrag;
+  lkDrag = null;
+  st.row.classList.remove('dragging');
+  document.body.classList.remove('is-dragging');
+  if(!st.moved) return;
+  if(!commit){ renderLinks(); return; }
+  var byId = {};
+  state.links.forEach(function(l){ byId[l.id] = l; });
+  var next = [];
+  lkRows().forEach(function(r){ var l = byId[r.dataset.id]; if(l) next.push(l); });
+  if(next.length === state.links.length){
+    state.links = next;
+    state.linksUpdatedAt = Date.now();
+    save(); scheduleSync();
+  }
+  renderLinks();
+  toast('순서를 바꿨어요');
+}
+
 function weekRowsHTML(){
   var start = parseKey(weekAnchor) || mondayOf(new Date());
   var tk = todayKey();
@@ -1051,6 +1193,53 @@ function subjChips(){
   }).join('') + '</div>';
 }
 
+/* ── 강의 바로가기 (설정) : 제목+링크 등록 · ⋮⋮ 로 순서 · × 로 삭제 ── */
+function linkRowsHTML(){
+  var list = state.links || [];
+  if(!list.length) return '<div class="lk-empty">아직 등록한 강의가 없어요. 제목과 링크를 넣고 [추가]를 눌러 주세요.</div>';
+  return list.map(function(l){
+    return '<div class="lk-row" data-id="' + esc(l.id) + '">'
+      + '<span class="drag-h lk-drag" title="끌어서 순서 바꾸기" aria-hidden="true">⋮⋮</span>'
+      + '<span class="lk-tx"><b>' + esc(l.title) + '</b><i>' + esc(linkHost(l)) + '</i></span>'
+      + '<button class="lk-del" data-act="link-del" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 삭제" title="지우기">'
+      +   '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+      + '</button>'
+      + '</div>';
+  }).join('');
+}
+function renderLinks(){
+  var w = document.getElementById('linkList');
+  if(w) w.innerHTML = linkRowsHTML();
+}
+function addLink(){
+  var ti = document.getElementById('lkTitle');
+  var ui = document.getElementById('lkUrl');
+  var title = ti ? String(ti.value || '').trim().slice(0,48) : '';
+  var raw = ui ? String(ui.value || '').trim() : '';
+  if(!title){ toast('강의 제목을 넣어 주세요'); if(ti) ti.focus(); return; }
+  if(!raw){ toast('링크를 넣어 주세요'); if(ui) ui.focus(); return; }
+  var url = safeURL(raw);
+  if(!url){ toast('http:// 나 https:// 주소를 넣어 주세요'); if(ui) ui.focus(); return; }
+  state.links.push({ id:uid(), title:title, url:url, updatedAt:Date.now() });
+  state.linksUpdatedAt = Date.now();
+  save(); scheduleSync();
+  if(ti) ti.value = '';
+  if(ui) ui.value = '';
+  renderLinks();
+  toast('강의 바로가기를 넣었어요');
+  if(ti){ try{ ti.focus(); }catch(e){} }
+}
+function delLink(id){
+  var i = -1;
+  state.links.forEach(function(l, k){ if(l.id === id) i = k; });
+  if(i < 0) return;
+  state.links.splice(i, 1);
+  state.linksUpdatedAt = Date.now();
+  save(); scheduleSync();
+  renderLinks();
+  toast('지웠어요');
+}
+
 function settingsHTML(){
   var c = cfgGet();
   return ''
@@ -1079,6 +1268,17 @@ function settingsHTML(){
   +   '</section>'
 
   +   '<section class="set-sec">'
+  +     '<h2>강의 바로가기 <span class="tag">오늘 화면</span></h2>'
+  +     '<p class="set-desc keep">강의 제목과 링크를 넣으면 <b>오늘</b> 화면 오른쪽 메모 아래에 버튼으로 떠요. 누르면 새 창이나 유튜브 앱으로 바로 열려요. 왼쪽 ⋮⋮를 끌어 순서를 바꿀 수 있어요.</p>'
+  +     '<div class="lk-add">'
+  +       '<label class="fld"><span>강의 제목</span><input id="lkTitle" type="text" maxlength="48" placeholder="예: 한국사 전근대사 1강" autocomplete="off"></label>'
+  +       '<label class="fld"><span>링크(URL)</span><input id="lkUrl" type="text" inputmode="url" maxlength="800" placeholder="youtube.com/playlist?list=…" autocomplete="off" spellcheck="false"></label>'
+  +       '<button class="btn ghost" data-act="link-add">추가</button>'
+  +     '</div>'
+  +     '<div class="lk-list" id="linkList">' + linkRowsHTML() + '</div>'
+  +   '</section>'
+
+  +   '<section class="set-sec">'
   +     '<h2>다기기 동기화 <span class="tag">구글 시트</span></h2>'
   +     '<p class="set-desc">Apps Script 웹 앱 URL과 동기화 비밀번호를 넣으면 체크·추가·메모가 바뀔 때마다 자동으로 맞춰져요.</p>'
   +     '<label class="fld" style="margin-top:16px"><span>Apps Script 웹 앱 URL</span><input id="syncUrl" type="text" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(c.url) + '" autocomplete="off" spellcheck="false"></label>'
@@ -1088,7 +1288,7 @@ function settingsHTML(){
   +       '<button class="btn ghost" data-act="syncnow">지금 동기화</button>'
   +       '<span class="sync-state" id="syncState">' + syncStateHTML() + '</span>'
   +     '</div>'
-  +     '<p class="set-note">시트에는 날짜별 공부 목록·메모·시험 목표만 올라가요. 그 시트는 내 구글 드라이브에 있고, URL과 비밀번호를 아는 사람만 열 수 있어요.</p>'
+  +     '<p class="set-note">시트에는 날짜별 공부 목록·메모·시험 목표·과목·강의 바로가기만 올라가요. 그 시트는 내 구글 드라이브에 있고, URL과 비밀번호를 아는 사람만 열 수 있어요.</p>'
   +   '</section>'
 
   +   '<section class="set-sec">'
@@ -1471,7 +1671,9 @@ function pushLocal(){
         /* 예전 버전·예전 시트 스크립트와도 맞도록 대표 시험 목표 하나를 함께 보낸다 */
         goal: state.goals[0] || { name:'', date:'', updatedAt:0 },
         subjects: state.subjects,
-        subjectsUpdatedAt: ts(state.subjectsUpdatedAt)
+        subjectsUpdatedAt: ts(state.subjectsUpdatedAt),
+        links: state.links,
+        linksUpdatedAt: ts(state.linksUpdatedAt)
       }
     });
   }catch(e){ return Promise.resolve(false); }
@@ -1551,6 +1753,12 @@ function mergeRemote(res){
     s.subjects.forEach(function(x){ x = String(x||'').trim(); if(x && !seen[x]){ seen[x] = 1; list.push(x); } });
     state.subjects = list;
     state.subjectsUpdatedAt = ts(s.subjectsUpdatedAt);
+    changed++;
+  }
+  /* 강의 바로가기 — 목록이 바뀐 시점(linksUpdatedAt)이 더 새로운 쪽을 쓴다 */
+  if(Array.isArray(s.links) && ts(s.linksUpdatedAt) > ts(state.linksUpdatedAt)){
+    state.links = normLinks(s.links);
+    state.linksUpdatedAt = ts(s.linksUpdatedAt);
     changed++;
   }
   return changed;
@@ -1973,6 +2181,7 @@ function exportJSON(){
     goals:state.goals, goalsUpdatedAt:ts(state.goalsUpdatedAt),
     motto:state.motto, mottoUpdatedAt:ts(state.mottoUpdatedAt),
     subjects:state.subjects, subjectsUpdatedAt:ts(state.subjectsUpdatedAt),
+    links:state.links, linksUpdatedAt:ts(state.linksUpdatedAt),
     days:daysForSync()
   };
   try{
@@ -1997,7 +2206,8 @@ function importFile(file){
       goals:payload.goals, goalsUpdatedAt:payload.goalsUpdatedAt,
       motto:payload.motto, mottoUpdatedAt:payload.mottoUpdatedAt,
       goal:payload.goal,
-      subjects:payload.subjects, subjectsUpdatedAt:payload.subjectsUpdatedAt } });
+      subjects:payload.subjects, subjectsUpdatedAt:payload.subjectsUpdatedAt,
+      links:payload.links, linksUpdatedAt:payload.linksUpdatedAt } });
     if(changed){ saveNow(); renderSyncState(); render(); scheduleSync(); toast('가져왔어요'); }
     else toast('새로 더할 기록이 없어요');
   };
@@ -2147,6 +2357,8 @@ document.addEventListener('click', function(e){
 
   if(act === 'ping'){ commitSyncFields(); pingSheet(); return; }
   if(act === 'syncnow'){ commitSyncFields(); syncNow(true); return; }
+  if(act === 'link-add'){ addLink(); return; }
+  if(act === 'link-del'){ delLink(id); return; }
   if(act === 'export'){ exportJSON(); return; }
   if(act === 'archive'){ exportArchiveHTML(); return; }
   if(act === 'import'){ var fi = document.getElementById('fileImport'); if(fi) fi.click(); return; }
@@ -2177,6 +2389,10 @@ document.addEventListener('keydown', function(e){
     e.preventDefault();
     var b = document.querySelector('[data-act="subj-add"]');
     if(b) b.click();
+  }
+  if(tg && (tg.id === 'lkTitle' || tg.id === 'lkUrl')){
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); addLink(); }
   }
 });
 
@@ -2269,6 +2485,30 @@ document.addEventListener('pointermove', function(e){
 
 document.addEventListener('pointerup', function(e){ endDrag(e, true); });
 document.addEventListener('pointercancel', function(e){ endDrag(e, false); });
+
+document.addEventListener('pointerdown', function(e){
+  var h = e.target && e.target.closest ? e.target.closest('.lk-drag') : null;
+  if(!h) return;
+  var row = h.closest('.lk-row');
+  if(!row) return;
+  if(e.button !== undefined && e.button > 0) return;
+  e.preventDefault();
+  lkDrag = { row:row, id:e.pointerId, y:e.clientY, moved:false };
+  try{ h.setPointerCapture(e.pointerId); }catch(err){}
+  row.classList.add('dragging');
+  document.body.classList.add('is-dragging');
+}, { passive:false });
+
+document.addEventListener('pointermove', function(e){
+  if(!lkDrag || e.pointerId !== lkDrag.id) return;
+  if(!lkDrag.moved && Math.abs(e.clientY - lkDrag.y) > 4) lkDrag.moved = true;
+  if(!lkDrag.moved) return;
+  e.preventDefault();
+  lkMove(e.clientY);
+}, { passive:false });
+
+document.addEventListener('pointerup', function(e){ lkEnd(e, true); });
+document.addEventListener('pointercancel', function(e){ lkEnd(e, false); });
 
 document.addEventListener('change', function(e){
   var t = e.target;
