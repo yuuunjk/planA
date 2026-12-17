@@ -793,6 +793,26 @@ var dlg = null;          // { date, id }
 var dlgTimer = null;
 var toastTimer = null;
 
+/* `화면 기억`(r9 · 2026-12-18) — 어느 탭·날짜·주를 보고 있었는지는 sessionStorage 에만 적는다.
+   · 같은 창에서 새로고침(F5 · 🔄)하면 보던 화면 그대로 이어서 본다.
+   · 앱을 끝까지 닫았다(열린 창 모두 닫기) 새로 열면 세션이 비어 있어 늘 `오늘` 탭 · 오늘 날짜로 시작한다.
+   공부 기록·메모·설정(state)은 그대로 localStorage 에 남는다. */
+var SS_VIEW = 'plana.view.v1';
+function readViewState(){
+  try{ var o = JSON.parse(sessionStorage.getItem(SS_VIEW) || 'null'); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
+}
+function saveViewState(){
+  var o = { view:view, date:(view === 'today' ? curDate : ''), week:weekAnchor, at:Date.now() };
+  try{ sessionStorage.setItem(SS_VIEW, JSON.stringify(o)); }catch(e){}
+}
+function restoreViewState(){
+  var s = readViewState();
+  if(!s) return;
+  if(s.view === 'today' || s.view === 'week' || s.view === 'settings') view = s.view;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(s.date || ''))) curDate = s.date;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(s.week || ''))) weekAnchor = s.week;
+}
+
 function mainEl(){ return document.getElementById('main'); }
 
 function autoGrow(el, max){
@@ -1332,6 +1352,7 @@ function render(){
       wl.scrollTop = Math.max(0, t.offsetTop - wl.clientHeight / 2 + t.offsetHeight / 2);
     }
   }
+  saveViewState();   // 보던 탭·날짜·주를 같은 창 안에서만 기억한다
 }
 function goto(v){
   if(view === 'today' && v !== 'today') qaFlush();
@@ -2558,6 +2579,7 @@ document.addEventListener('visibilitychange', function(){
 function boot(){
   /* 예전 단일 시험 목표 → 3개 배열로 옮긴 것을 이 기기에 바로 저장해 둔다 */
   if(loadedRaw && !Array.isArray(loadedRaw.goals)) saveNow();
+  restoreViewState();   // 같은 창 새로고침이면 보던 화면, 새로 연 앱이면 늘 `오늘` · 오늘 날짜
   render();
   var c = cfgGet();
   if(c.url){
