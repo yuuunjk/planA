@@ -1,8 +1,9 @@
 /* planA · 스터디 플래너 v1.0.0
    앱 껍데기(HTML·아이콘·글꼴)만 캐시하고, 화면(navigation)은 항상 네트워크를 먼저 본다.
    → 새 버전을 올리면 다음에 열 때 바로 반영되고, 오프라인에서는 마지막 화면이 열린다.
-   r9 — 보던 탭·날짜·주를 sessionStorage 에만 기억 — 같은 창 새로고침은 그대로, 앱을 닫았다 열면 `오늘` 탭 (index.html 캐시 갱신) */
-const CACHE = 'plana-v1.0.0-r9';
+   r9 — 보던 탭·날짜·주를 sessionStorage 에만 기억 — 같은 창 새로고침은 그대로, 앱을 닫았다 열면 `오늘` 탭 (index.html 캐시 갱신)
+   r10 — 매니페스트 orientation 필드를 아예 제거해 안드로이드 폰 세로 고정 시에도 센서 회전(auto-rotate)이 먹도록 함 (화면 버전 그대로, 캐시만 갱신) */
+const CACHE = 'plana-v1.0.0-r10';
 const ASSETS = [
   './',
   './index.html',
