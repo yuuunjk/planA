@@ -162,15 +162,12 @@ body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-se
   display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center}
 .qa.q0{margin-top:9px;padding-top:0;border-top:0}
 .qa .qa-pl{color:#C6CBC6;font-size:13px;line-height:1;padding-left:1px}
-.qa-f{display:flex;align-items:center;gap:8px;min-width:0}
-.qa-f input{height:34px;min-width:0;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;background:#FFFFFF;
+.qa-f{display:flex;align-items:center;min-width:0}
+.qa-f input{flex:1 1 auto;width:100%;height:34px;min-width:0;padding:0 11px;border:1px solid var(--line-2);border-radius:7px;background:#FFFFFF;
   font-size:13.5px;letter-spacing:-0.01em;color:var(--ink);outline:0;
   transition:border-color .12s,box-shadow .12s}
 .qa-f input::placeholder{color:#B6BCC1}
 .qa-f input:focus{border-color:#C3CBC1;box-shadow:0 0 0 3px rgba(111,136,120,.09)}
-.qa-f .qsn{flex:0 0 84px;width:84px}
-.qa-f .qtt{flex:1 1 auto}
-.qa-f .qmn{flex:0 0 46px;width:46px;padding:0 8px}
 
 /* 오른쪽 열 */
 .side-h{font-size:11.5px;letter-spacing:.05em;color:var(--ink-3)}
@@ -196,19 +193,16 @@ body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-se
 .study input::placeholder{color:#C9CEC8}
 .study .u{font-size:12px;color:var(--ink-3);letter-spacing:.02em;transform:translateY(-1px)}
 .study .none{font-size:12.5px;color:#B0B6BB;margin-bottom:6px}
-/* 쪼개서 더하는 한 줄 : + [ ]시간 [ ]분  [더하기] */
-.study-add{margin-top:9px;display:flex;align-items:center;gap:5px;min-height:30px}
+/* 쪼개서 더하는 한 줄 : + [ ]시간 [ ]분 — Enter(또는 바깥 클릭)로 바로 합산 */
+.study-add{margin-top:9px;display:flex;align-items:center;gap:6px;min-height:30px}
 .study-add .sa-pl{width:13px;flex:none;color:#B4BBB4;font-size:14px;line-height:1;text-align:left}
 .study-add .sa-f{display:inline-flex;align-items:baseline;gap:3px;border-bottom:1px solid var(--line);padding:2px 1px 1px}
 .study-add .sa-f:focus-within{border-color:#C3CBC1}
+.study-add .sa-f + .sa-f{margin-left:5px}
 .study-add input{width:1.55em;padding:0;border:0;outline:0;background:transparent;text-align:center;
   font-size:14.5px;font-weight:700;line-height:1.2;letter-spacing:-0.01em;color:var(--ink)}
 .study-add input::placeholder{color:#C9CEC8;font-weight:500}
 .study-add .u{font-size:11.5px;color:var(--ink-3);letter-spacing:.02em}
-.study-add .sa-btn{margin-left:auto;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:#FFFFFF;
-  font-size:12px;letter-spacing:-0.01em;color:var(--ink-2);white-space:nowrap;transition:border-color .12s,background .12s}
-.study-add .sa-btn:hover{border-color:#D7DBD4;color:var(--ink)}
-.study-add .sa-btn:active{background:#F5F7F3}
 .prog-blk{margin-top:17px}
 .md-study{margin-top:2px;padding:0 0 15px;border-bottom:1px solid var(--line-2)}
 .md-study .study-wrap{margin-top:8px;padding-bottom:0;border-bottom:0}
@@ -416,10 +410,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .task-del{width:36px;height:40px}
   .drag-h{width:20px;height:34px;font-size:14px}
   .qa{grid-template-columns:20px minmax(0,1fr);margin-top:16px;padding-top:11px}
-  .qa-f{gap:6px}
-  .qa-f input{height:36px;font-size:16px;padding:0 9px}
-  .qa-f .qsn{flex:0 0 68px;width:68px}
-  .qa-f .qmn{flex:0 0 42px;width:42px;padding:0 7px}
+  .qa-f input{height:38px;font-size:16px;padding:0 10px}
+  .qa-f input::placeholder{font-size:13px}
   .chk{width:16px;height:16px}
   .task .t{font-size:14.5px}
   .task .m{font-size:11.5px}
@@ -455,7 +447,6 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .study{gap:12px}
   .study input{font-size:24px}
   .study-add{margin-top:8px}
-  .study-add .sa-btn{height:32px}
   .prog-blk{margin-top:13px}
   .set-wrap{padding-bottom:40px}
   .row2{grid-template-columns:1fr;gap:14px}
@@ -767,18 +758,22 @@ function studyFieldsHTML(hId, mId, dateKey, min, addH, addM){
     +   '<label class="sf"><input id="' + mId + '" class="num" type="text" inputmode="numeric" maxlength="2" autocomplete="off"'
     +     ds + ' placeholder="0" value="' + (mm || '') + '"><span class="u">분</span></label>'
     + '</div>'
-    + '<div class="study-add">'
+    + '<div class="study-add" data-h="' + hId + '" data-m="' + mId + '" data-ah="' + addH + '" data-am="' + addM + '"' + ds + '>'
     +   '<span class="sa-pl" aria-hidden="true">+</span>'
     +   '<label class="sa-f"><input id="' + addH + '" class="num" type="text" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="더할 시간"'
     +     ds + '><span class="u">시간</span></label>'
     +   '<label class="sa-f"><input id="' + addM + '" class="num" type="text" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="더할 분"'
     +     ds + '><span class="u">분</span></label>'
-    +   '<button type="button" class="sa-btn" data-act="study-add" data-h="' + hId + '" data-m="' + mId + '" data-ah="' + addH + '" data-am="' + addM + '"' + ds + '>더하기</button>'
     + '</div>'
     + '</div>';
 }
+function studyAddFrom(row){
+  if(!row) return false;
+  return addStudy(row.dataset.h, row.dataset.m, row.dataset.ah, row.dataset.am, row.dataset.date);
+}
 /* 쪼개서 적은 순공시간을 지금 총합에 더한다 — 60분 넘으면 시간 칸으로 올림, 하루 24시간까지.
-   오늘 화면은 바로 저장(commitStudy), 주간 모달은 총합 칸에만 반영하고 `저장` 때 확정한다. */
+   오늘 화면은 바로 저장(commitStudy), 주간 모달은 총합 칸에만 반영하고 `저장` 때 확정한다.
+   Enter 를 치거나(키보드) 칸 바깥으로 포커스가 나가면 바로 합산하고, 아래 `+` 칸은 비운다. */
 function addStudy(hId, mId, addH, addM, dateKey){
   var aH = document.getElementById(addH), aM = document.getElementById(addM);
   var add = fieldNum(addH) * 60 + fieldNum(addM);
@@ -838,8 +833,8 @@ var goalDrafts = (state.goals && state.goals.length) ? 0 : 1;   // 설정 화면
 var modalDate = null;
 var modalStudy = null;   // 주간 모달에서 아직 저장 전인 순공시간(분) — 다시 그려도 남긴다
 var memoDraft = '';
-var qaDraft = { subj:'', title:'', min:'' };   // 바로 입력칸에 치던 값 (다시 그려도 남긴다)
-var mdQaDraft = { subj:'', title:'', min:'' }; // 주간 날짜 모달의 바로 입력칸에 치던 값
+var qaDraft = '';   // 바로 입력칸에 치던 한 줄 (다시 그려도 남긴다)
+var mdQaDraft = ''; // 주간 날짜 모달의 바로 입력칸에 치던 한 줄
 var dlg = null;          // { date, id }
 var dlgTimer = null;
 var toastTimer = null;
@@ -914,23 +909,62 @@ function taskRowHTML(t, dateKey){
     + '</li>';
 }
 
-/* 바로 입력칸 — 버튼 없이 적고 Enter(또는 칸에서 나가기)로 목록에 들어간다
-   오늘 화면은 pre 생략(`qa`), 주간 날짜 모달은 `mdQa` */
+/* 바로 입력칸 — 버튼 없이 한 줄로 적고 Enter(또는 칸에서 나가기)로 목록에 들어간다 (r12)
+   오늘 화면은 pre 생략(`qa`), 주간 날짜 모달은 `mdQa`
+   `과목 / 공부 내용 / 50분`  ·  `/내용/`(과목·시간 없이 내용만)  ·  `내용`(슬래시 없이) */
 function quickAddHTML(day, pre){
   pre = pre || 'qa';
   var d = (pre === 'mdQa') ? mdQaDraft : qaDraft;
   var has = !!(day && day.tasks && day.tasks.length);
-  var opts = state.subjects.map(function(s){ return '<option value="' + esc(s) + '"></option>'; }).join('');
   return '<div class="qa' + (has ? '' : ' q0') + '" id="' + pre + '">'
     + '<span class="qa-pl" aria-hidden="true">+</span>'
     + '<div class="qa-f">'
-    +   '<input id="' + pre + 'Subj" class="qsn" type="text" maxlength="24" placeholder="과목" autocomplete="off" spellcheck="false"'
-    +     (opts ? ' list="' + pre + 'SubjList"' : '') + ' aria-label="과목" value="' + esc(d.subj) + '">'
-    +   (opts ? '<datalist id="' + pre + 'SubjList">' + opts + '</datalist>' : '')
-    +   '<input id="' + pre + 'Title" class="qtt" type="text" maxlength="80" placeholder="공부 내용" autocomplete="off" enterkeyhint="done" aria-label="공부 내용" value="' + esc(d.title) + '">'
-    +   '<input id="' + pre + 'Min" class="qmn num" type="text" inputmode="numeric" maxlength="3" placeholder="분" autocomplete="off" enterkeyhint="done" aria-label="소요 예상 시간(분)" value="' + esc(d.min) + '">'
+    +   '<input id="' + pre + 'In" class="qtt" type="text" maxlength="120" placeholder="과목 / 내용 / 분   (내용만: /내용/)" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="과목 / 공부 내용 / 분" value="' + esc(d) + '">'
     + '</div>'
     + '</div>';
+}
+
+/* 한 줄 바로 입력 파싱 : `과목 / 공부 내용 / 분`  (r12)
+   · `전근대사 / 기출 20문제 풀기 / 50분` → 과목·내용·50
+   · `/복습 1회독/` · `한국사 / 단원 정리 /` → 내용만/과목·내용, 시간 없음
+   · `인강 복습` (슬래시 없음) → 과목 없음, 내용 그대로
+   · 마지막 조각이 시간처럼 보이지 않으면(예: `한국사/1단원/요약`) 내용의 일부로 남긴다. */
+function parseQuickMin(s){
+  s = String(s == null ? '' : s).trim();
+  if(!s) return '';
+  var hm = /^(\d+)\s*시간(?:\s*(\d+)\s*분?)?$/.exec(s);
+  if(hm){
+    var v = parseInt(hm[1], 10) * 60 + (hm[2] ? parseInt(hm[2], 10) : 0);
+    return v > 0 ? Math.min(v, 600) : '';
+  }
+  if(/^\d+\s*(분|m|min)?$/i.test(s)){
+    var n = parseInt(s, 10);
+    return n > 0 ? Math.min(n, 600) : '';
+  }
+  return null;   // 시간이 아닌 글자
+}
+function parseQuickInput(raw){
+  var str = String(raw == null ? '' : raw).trim();
+  if(!str) return { subj:'', title:'', min:'' };
+  var parts = str.split('/');
+  var subj = '', title = '', min = '';
+  if(parts.length === 1){
+    title = str;
+  }else if(parts.length === 2){
+    subj = parts[0].trim();
+    title = parts[1].trim();
+  }else{
+    subj = parts[0].trim();
+    var last = parts[parts.length - 1].trim();
+    var mv = parseQuickMin(last);
+    if(mv === null){
+      title = parts.slice(1).join('/').trim();
+    }else{
+      title = parts.slice(1, -1).join('/').trim();
+      min = mv;
+    }
+  }
+  return { subj: subj.slice(0, 24), title: title.slice(0, 80), min: min };
 }
 
 /* 오늘 화면 오른쪽 · 메모 아래에 뜨는 강의 바로가기 버튼 (등록한 순서 그대로) */
@@ -1045,18 +1079,13 @@ function refreshToday(){
    오늘 화면(`qa`)과 주간 날짜 모달(`mdQa`)이 같은 규칙을 쓴다. */
 var qaBusy = false;
 function qaPreOf(id){
-  var m = /^(mdQa|qa)(Subj|Title|Min)$/.exec(String(id || ''));
+  var m = /^(mdQa|qa)(In)$/.exec(String(id || ''));
   return m ? m[1] : '';
 }
 function qaValue(id){ var el = document.getElementById(id); return el ? String(el.value || '') : ''; }
 function qaRead(pre){
   pre = pre || 'qa';
-  var min = parseInt(qaValue(pre + 'Min').replace(/[^0-9]/g, ''), 10);
-  return {
-    subj: qaValue(pre + 'Subj').trim().slice(0, 24),
-    title: qaValue(pre + 'Title').trim().slice(0, 80),
-    min: (isFinite(min) && min > 0) ? Math.min(min, 600) : ''
-  };
+  return parseQuickInput(qaValue(pre + 'In'));
 }
 function qaCommit(focusNext, pre){
   pre = pre || 'qa';
@@ -1064,7 +1093,7 @@ function qaCommit(focusNext, pre){
   var v = qaRead(pre);
   if(!v.title){
     /* 실수로 빈 칸만 건드렸을 땐 저장하지 않고, 치던 값도 건드리지 않는다 */
-    if(focusNext){ var t0 = document.getElementById(pre + 'Title'); if(t0) t0.focus(); }
+    if(focusNext){ var t0 = document.getElementById(pre + 'In'); if(t0) t0.focus(); }
     return false;
   }
   var dk = (pre === 'mdQa') ? modalDate : curDate;
@@ -1081,30 +1110,30 @@ function qaCommit(focusNext, pre){
   }
   touch(day);
   if(pre === 'mdQa'){
-    mdQaDraft = { subj:'', title:'', min:'' };
-    ['Subj','Title','Min'].forEach(function(k){ var el = document.getElementById('mdQa' + k); if(el) el.value = ''; });
+    mdQaDraft = '';
+    var inM = document.getElementById('mdQaIn'); if(inM) inM.value = '';
     refreshModalTasks();   // 모달 전체를 다시 그리지 않아 순공시간·메모 초안까지 그대로 둔다
   }else{
-    qaDraft = { subj:'', title:'', min:'' };
+    qaDraft = '';
     render();
   }
   qaBusy = false;
-  if(pre !== 'mdQa' || focusNext){
-    var next = document.getElementById(pre + 'Title');
+  /* Enter 로 넣었을 때만 입력칸에 포커스를 이어 둔다 (바깥 클릭으로 넣었을 땐 옮긴 곳에 그대로 둔다) */
+  if(focusNext){
+    var next = document.getElementById(pre + 'In');
     if(next){ try{ next.focus(); }catch(e){} }
   }
   return true;
 }
 /* 다시 그리기 전에 치던 값을 잃지 않도록 남겨 둔다 (저장은 하지 않음) */
 function qaStash(){
-  if(!document.getElementById('qa')) return;
-  var v = qaRead('qa');
-  qaDraft = { subj:v.subj, title:v.title, min: v.min ? String(v.min) : '' };
+  if(!document.getElementById('qaIn')) return;
+  qaDraft = qaValue('qaIn');
 }
 /* 날짜·탭을 옮기기 전에 치던 값을 지금 날짜에 넣어 둔다 */
 function qaFlush(){
   if(document.getElementById('qa')) qaCommit(false, 'qa');
-  qaDraft = { subj:'', title:'', min:'' };
+  qaDraft = '';
 }
 
 /* ── 순서 바꾸기 : 왼쪽 ⋮⋮ 를 끌어 위·아래로 (PC 마우스 · 손가락 · S펜 공통 PointerEvents) ── */
@@ -1437,7 +1466,7 @@ function goto(v){
    ══════════════════════════════════════════════ */
 function closeModal(){
   modalDate = null; memoDraft = ''; modalStudy = null;
-  mdQaDraft = { subj:'', title:'', min:'' };
+  mdQaDraft = '';
   if(document.getElementById('dlgVeil')){ closeDlg(); return; }
   document.getElementById('layers').innerHTML = '';
   if(view === 'week') render();
@@ -1447,7 +1476,7 @@ function openDay(k){
   var day = getDay(k, false);
   memoDraft = day ? (day.memo || '') : '';
   modalStudy = day ? studyOf(day) : 0;
-  mdQaDraft = { subj:'', title:'', min:'' };
+  mdQaDraft = '';
   dlg = null;
   drawModal();
 }
@@ -2374,7 +2403,6 @@ document.addEventListener('click', function(e){
   }
 
   if(act === 'open-day'){ openDay(dv); return; }
-  if(act === 'study-add'){ addStudy(el.dataset.h, el.dataset.m, el.dataset.ah, el.dataset.am, dv); return; }
   if(act === 'md-close' || act === 'md-cancel'){
     if(act === 'md-cancel'){ /* 메모는 저장 버튼에서만 반영 */ }
     closeModal(); return;
@@ -2496,14 +2524,12 @@ document.addEventListener('keydown', function(e){
       return;
     }
   }
-  /* 쪼개서 더하는 칸 : Enter 로 총합에 더하기 */
+  /* 쪼개서 더하는 칸 : Enter 로 총합에 바로 더하기 (더하기 버튼 없음) */
   if(tg && (tg.id === 'stAddH' || tg.id === 'stAddM' || tg.id === 'mdAddH' || tg.id === 'mdAddM')){
     if(e.isComposing || e.keyCode === 229) return;
     if(e.key === 'Enter' || e.keyCode === 13){
       e.preventDefault();
-      var row = tg.closest ? tg.closest('.study-add') : null;
-      var sb = row ? row.querySelector('.sa-btn') : null;
-      if(sb) sb.click();
+      studyAddFrom(tg.closest ? tg.closest('.study-add') : null);
       return;
     }
   }
@@ -2523,9 +2549,8 @@ document.addEventListener('input', function(e){
   if(!t || !t.id) return;
   var qp = qaPreOf(t.id);
   if(qp){
-    if(t.id === qp + 'Min') t.value = t.value.replace(/[^0-9]/g, '').slice(0, 3);
-    var qd = { subj: qaValue(qp + 'Subj'), title: qaValue(qp + 'Title'), min: qaValue(qp + 'Min') };
-    if(qp === 'mdQa') mdQaDraft = qd; else qaDraft = qd;
+    var qv = String(t.value || '');
+    if(qp === 'mdQa') mdQaDraft = qv; else qaDraft = qv;
     return;
   }
   if(t.id === 'memoField'){
@@ -2586,6 +2611,26 @@ document.addEventListener('focusout', function(e){
     var a = document.activeElement;
     if(a && a.closest && a.closest('#' + pre)) return;
     qaCommit(false, pre);
+  }, 0);
+});
+
+/* 순공시간 `+ 시간/분` 칸도 바깥으로 포커스가 나가면(시간↔분 칸 사이 이동이 아닐 때)
+   값이 있는 경우에만 조용히 합산한다 — Enter 를 안 눌러도 놓치지 않게 */
+document.addEventListener('focusout', function(e){
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(!(t.id === 'stAddH' || t.id === 'stAddM' || t.id === 'mdAddH' || t.id === 'mdAddM')) return;
+  var row = t.closest ? t.closest('.study-add') : null;
+  if(!row) return;
+  var to = e.relatedTarget;
+  if(to && to.closest && to.closest('.study-add') === row) return;   // 시간↔분 칸 사이 이동
+  setTimeout(function(){
+    var r = t.closest ? t.closest('.study-add') : null;
+    if(!r || !document.body.contains(r)) return;
+    var a = document.activeElement;
+    if(a && a.closest && a.closest('.study-add') === r) return;
+    if(!fieldNum(r.dataset.ah) && !fieldNum(r.dataset.am)) return;   // 빈 칸이면 아무 일도 하지 않는다
+    studyAddFrom(r);
   }, 0);
 });
 
