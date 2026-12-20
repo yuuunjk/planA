@@ -118,7 +118,6 @@ svg{display:block;flex:none}
 .bodyt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;column-gap:58px;align-items:start;margin-top:26px}
 .col-list{display:flex;flex-direction:column;min-width:0;min-height:0;padding-right:6px}
 .col-side{min-width:0;display:flex;flex-direction:column;padding-right:2px}
-.memo-wrap{margin-top:0}
 
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:30px;flex:none}
 .sec-head h2{font-size:15px;font-weight:700;letter-spacing:-0.012em}
@@ -171,7 +170,6 @@ body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-se
 
 /* 오른쪽 열 */
 .side-h{font-size:11.5px;letter-spacing:.05em;color:var(--ink-3)}
-.memo-lbl{margin-top:24px}
 .prow{margin-top:11px;display:flex;align-items:baseline;gap:7px}
 .pnum{font-size:44px;font-weight:700;line-height:1;letter-spacing:-0.04em}
 .pden{font-size:17px;color:var(--ink-3);letter-spacing:-0.01em}
@@ -179,9 +177,6 @@ body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-se
 .bar{height:4px;background:#E9EBE6;border-radius:99px;margin-top:15px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .18s ease}
 .side-div{height:1px;background:var(--line-2);margin:26px 0 0}
-.memo{display:block;width:100%;margin-top:9px;padding:0;border:0;outline:0;background:transparent;resize:none;
-  font-size:13.5px;line-height:1.95;color:var(--ink-2);min-height:160px}
-.memo::placeholder{color:#B0B6BB}
 
 /* 오늘 · 순공시간 (진행률 위) */
 .study-wrap{margin-top:11px;padding-bottom:15px;border-bottom:1px solid var(--line-2)}
@@ -338,7 +333,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 .set-note{margin-top:13px;font-size:11.5px;line-height:1.75;color:#A6ACB2}
 .foot{margin-top:26px;font-size:10.5px;letter-spacing:.08em;color:#B3B9BE;text-align:center}
 
-/* ── 강의 바로가기 : 오늘 오른쪽 열(메모 아래) 버튼 ── */
+/* ── 강의 바로가기 : 오늘 오른쪽 열 버튼 ── */
 .lk-blk{margin-top:0}
 .lk-lbl{margin-top:26px}
 .lk-btns{margin-top:10px;display:flex;flex-direction:column;gap:6px}
@@ -429,10 +424,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    중간 목표 한 칸이 늘어서 한 화면(855)에 맞도록 오른쪽 열의 여백을 조금만 조인다. */
 .col-side .study-wrap{padding-bottom:12px}
 .col-side .prog-blk{margin-top:14px}
-.dl-blk .side-div,.memo-wrap .side-div{margin-top:18px}
+.dl-blk .side-div{margin-top:18px}
 .dl-lbl{margin-top:15px}
-.memo-wrap .memo-lbl{margin-top:15px}
-.col-side .memo{min-height:68px}
 .dl-list{margin-top:11px;display:flex;flex-direction:column}
 .dl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;align-items:start;
   padding:8px 0 9px;border-bottom:1px solid var(--line-2)}
@@ -548,8 +541,6 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .ppct{font-size:12px;padding-bottom:3px}
   .bar{margin-top:11px;height:3px}
   .side-div{display:none}
-  .memo{min-height:110px;font-size:13px;line-height:1.9}
-  .memo-lbl{margin-top:18px}
   .lk-lbl{margin-top:18px}
   .week{margin-top:6px}
   .wrow{grid-template-columns:84px minmax(0,1fr) auto;min-height:78px}
@@ -589,8 +580,6 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .pden{font-size:14px}
   .ppct{font-size:12px;padding-bottom:1px}
   .bar{margin-top:10px;height:3px}
-  .memo-lbl{margin-top:14px}
-  .memo{margin-top:8px;font-size:12.5px;line-height:1.85;min-height:96px}
   .lk-lbl{margin-top:16px}
   .lk-btns{margin-top:8px;gap:6px}
   .lk-btn{min-height:42px;font-size:14px}
@@ -717,6 +706,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
    - v1.1.0 : 왼쪽 `목표` 메뉴(중간 목표) 신설 — 핵심 마감일 · 단계별 학습 체크리스트,
               오늘 화면 오른쪽에 중간 목표 연동(가까운 3개 · 체크하면 완료)
+   - r4 : 오늘 화면 오른쪽(모바일 하단) `메모` 블록 제거 — 주간 날짜 팝업 메모와 저장·동기화(`memo`)는 그대로
    - r3 : 화면 문구 `데드라인` → `중간 목표` (오늘 오른쪽 라벨 · 목표 화면 제목)
    - r2 : 단계별 학습 마감일을 오늘(`이번 단계`) · 주간(날짜별 마감 배지 · `이번 주 단계` 기간 바) ·
           주간 날짜 팝업에도 함께 띄우고 바로 체크 연동 (`period` → 시작일·마감일)
@@ -1548,7 +1538,7 @@ function parseQuickInput(raw){
   return { subj: subj.slice(0, 24), title: title.slice(0, 80), min: min };
 }
 
-/* 오늘 화면 오른쪽 · 메모 아래에 뜨는 강의 바로가기 버튼 (등록한 순서 그대로) */
+/* 오늘 화면 오른쪽에 뜨는 강의 바로가기 버튼 (등록한 순서 그대로) */
 function linkHost(l){
   try{ return new URL(l.url).hostname.replace(/^www\./, ''); }catch(e){ return ''; }
 }
@@ -1616,10 +1606,6 @@ function todayHTML(){
   +     '</div>'
   +     sideDeadlinesHTML()
   +     sideMilestonesHTML()
-  +     '<div class="memo-wrap"><div class="side-div"></div>'
-  +       '<div class="side-h memo-lbl">메모</div>'
-  +       '<textarea class="memo scroll" id="memoField" data-date="' + curDate + '" placeholder="오늘의 메모"></textarea>'
-  +     '</div>'
   +     linkButtonsHTML()
   +   '</aside>'
   + '</div>';
@@ -2156,7 +2142,7 @@ function settingsHTML(){
 
   +   '<section class="set-sec">'
   +     '<h2>강의 바로가기 <span class="tag">오늘 화면</span></h2>'
-  +     '<p class="set-desc keep">강의 제목과 링크를 넣으면 <b>오늘</b> 화면 오른쪽 메모 아래에 버튼으로 떠요. 누르면 새 창이나 유튜브 앱으로 바로 열려요. 왼쪽 ⋮⋮를 끌어 순서를 바꿀 수 있어요.</p>'
+  +     '<p class="set-desc keep">강의 제목과 링크를 넣으면 <b>오늘</b> 화면 오른쪽에 버튼으로 떠요. 누르면 새 창이나 유튜브 앱으로 바로 열려요. 왼쪽 ⋮⋮를 끌어 순서를 바꿀 수 있어요.</p>'
   +     '<div class="lk-add">'
   +       '<label class="fld"><span>강의 제목</span><input id="lkTitle" type="text" maxlength="48" placeholder="예: 한국사 전근대사 1강" autocomplete="off"></label>'
   +       '<label class="fld"><span>링크(URL)</span><input id="lkUrl" type="text" inputmode="url" maxlength="800" placeholder="youtube.com/playlist?list=…" autocomplete="off" spellcheck="false"></label>'
