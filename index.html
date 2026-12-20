@@ -421,12 +421,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   box-shadow:0 10px 30px rgba(28,32,36,.10);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;max-width:80vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ══════════ 목표 · 데드라인 (v1.1.0) ══════════ */
+/* ══════════ 중간 목표 (v1.1.0) ══════════ */
 /* ── 오늘 · 상단 시험 목표 옆 시험 날짜 ── */
 .goal .gdate{font-size:12px;color:var(--ink-3);letter-spacing:.01em}
 
-/* ── 오늘 오른쪽 열 · 데드라인 ──
-   데드라인 한 칸이 늘어서 한 화면(855)에 맞도록 오른쪽 열의 여백을 조금만 조인다. */
+/* ── 오늘 오른쪽 열 · 중간 목표 ──
+   중간 목표 한 칸이 늘어서 한 화면(855)에 맞도록 오른쪽 열의 여백을 조금만 조인다. */
 .col-side .study-wrap{padding-bottom:12px}
 .col-side .prog-blk{margin-top:14px}
 .dl-blk .side-div,.memo-wrap .side-div{margin-top:18px}
@@ -464,7 +464,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   border-bottom:1px solid rgba(138,145,152,.4);padding-bottom:1px}
 .ms-more:hover{color:var(--slate)}
 
-/* ── 목표 · 데드라인 화면 ── */
+/* ── 중간 목표 화면 ── */
 .gw{display:grid;grid-template-columns:420px minmax(0,1fr);column-gap:44px;align-items:start;margin-top:24px;padding-right:6px}
 .gcol{min-width:0;display:flex;flex-direction:column}
 .sec-cnt{font-size:11.5px;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
@@ -532,7 +532,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 .ed-btns{display:flex;gap:8px;margin-left:auto;flex:none}
 .ed-btns .btn{height:36px;padding:0 14px;font-size:12.5px}
 
-/* 데드라인 두 칸이 좁아지면(가로 1180 이하) 한 열로 */
+/* 중간 목표 두 칸이 좁아지면(가로 1180 이하) 한 열로 */
 @media (max-width:1180px){
   .gw{grid-template-columns:minmax(0,1fr);row-gap:38px;margin-top:20px}
 }
@@ -598,7 +598,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .lk-add .btn{width:100%}
   .lk-row{min-height:50px}
   .empty{font-size:13px;padding:24px 0 6px}
-  /* 목표·데드라인 (폰) */
+  /* 중간 목표 (폰) */
   .gw{row-gap:32px;margin-top:16px;padding-right:0}
   .qa-row{gap:6px;margin-top:12px}
   .qa-row .qa-pl{width:8px}
@@ -715,8 +715,9 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    planA · 스터디 플래너  v1.1.0
    - 이 기기(localStorage)에 먼저 저장하고, 구글 시트(Apps Script)로 여러 기기와 맞춘다.
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
-   - v1.1.0 : 왼쪽 `목표` 메뉴(목표 · 데드라인) 신설 — 핵심 마감일 · 단계별 학습 체크리스트,
-              오늘 화면 오른쪽에 데드라인 연동(가까운 3개 · 체크하면 완료)
+   - v1.1.0 : 왼쪽 `목표` 메뉴(중간 목표) 신설 — 핵심 마감일 · 단계별 학습 체크리스트,
+              오늘 화면 오른쪽에 중간 목표 연동(가까운 3개 · 체크하면 완료)
+   - r3 : 화면 문구 `데드라인` → `중간 목표` (오늘 오른쪽 라벨 · 목표 화면 제목)
    - r2 : 단계별 학습 마감일을 오늘(`이번 단계`) · 주간(날짜별 마감 배지 · `이번 주 단계` 기간 바) ·
           주간 날짜 팝업에도 함께 띄우고 바로 체크 연동 (`period` → 시작일·마감일)
    ══════════════════════════════════════════════ */
@@ -764,7 +765,7 @@ function ddayText(dateStr){
   if(n === 0) return 'D-DAY';
   return n > 0 ? ('D-' + n) : ('D+' + (-n));
 }
-/* 날짜 → `1/3` 처럼 월/일만 (목표·데드라인 표시용) */
+/* 날짜 → `1/3` 처럼 월/일만 (중간 목표 표시용) */
 function mdText(dateStr){
   var d = parseKey(dateStr);
   return d ? ((d.getMonth()+1) + '/' + d.getDate()) : '';
@@ -1323,7 +1324,7 @@ function isTodayPeriod(period){
   try{ return new RegExp('(^|[^0-9])' + md + '($|[^0-9])').test(String(period || '')); }catch(e){ return false; }
 }
 
-/* 오늘 화면 오른쪽 · 데드라인 (미완료 중 마감일 가까운 최대 3개, 체크로 바로 완료) */
+/* 오늘 화면 오른쪽 · 중간 목표 (미완료 중 마감일 가까운 최대 3개, 체크로 바로 완료) */
 function sideDeadlinesHTML(){
   var list = deadlinesSorted(false).slice(0, 3);
   var body = '';
@@ -1341,7 +1342,7 @@ function sideDeadlinesHTML(){
     }).join('') + '</ul>';
   }
   return '<div class="dl-blk"><div class="side-div"></div>'
-    + '<div class="side-h dl-lbl">데드라인</div>' + body + '</div>';
+    + '<div class="side-h dl-lbl">중간 목표</div>' + body + '</div>';
 }
 
 /* ── 단계별 학습 → 오늘 · 주간 · 날짜 팝업 연동 (r2) ──
@@ -1863,7 +1864,7 @@ function weekHTML(){
 }
 
 /* ══════════════════════════════════════════════
-   목표 · 데드라인 화면 (v1.1.0)
+   중간 목표 화면 (v1.1.0)
    · 왼쪽: 핵심 마감일(진행 중 · 완료) — 바로 입력 + 체크 + ✎ 인라인 수정 + × 삭제
    · 오른쪽: 단계별 학습 체크리스트 — 바로 입력 + 체크 + ✎ 인라인 수정 + × 삭제
    ══════════════════════════════════════════════ */
@@ -1915,7 +1916,7 @@ function goalsPageHTML(){
   var act = deadlinesSorted(false), done = deadlinesSorted(true);
   var ms = milestonesSorted();
   return ''
-  + '<div class="top"><div><h1 class="title">목표 · 데드라인</h1></div></div>'
+  + '<div class="top"><div><h1 class="title">중간 목표</h1></div></div>'
   + '<div class="hr"></div>'
   + '<div class="gw">'
   +   '<section class="gcol">'
@@ -3215,7 +3216,7 @@ document.addEventListener('click', function(e){
     return;
   }
 
-  /* ── 목표 · 데드라인 (v1.1.0) ── */
+  /* ── 중간 목표 (v1.1.0) ── */
   if(act === 'dl-add'){ dlAdd(); return; }
   if(act === 'dl-toggle'){
     var dlT = findDeadline(id);
@@ -3407,7 +3408,7 @@ document.addEventListener('keydown', function(e){
     var b = document.querySelector('[data-act="subj-add"]');
     if(b) b.click();
   }
-  /* 목표 · 데드라인 바로 입력칸 · 인라인 수정 — Enter 로 등록/저장, Esc 로 취소 */
+  /* 중간 목표 바로 입력칸 · 인라인 수정 — Enter 로 등록/저장, Esc 로 취소 */
   if(tg && tg.id === 'dlIn'){
     if(e.isComposing || e.keyCode === 229) return;
     if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); dlAdd(); return; }
