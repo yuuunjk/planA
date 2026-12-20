@@ -206,6 +206,19 @@ body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-se
 .prog-blk{margin-top:17px}
 .md-study{margin-top:2px;padding:0 0 15px;border-bottom:1px solid var(--line-2)}
 .md-study .study-wrap{margin-top:8px;padding-bottom:0;border-bottom:0}
+/* 주간 날짜 팝업 · 이 날의 단계별 학습 */
+.md-ms{margin-top:15px;padding-bottom:12px;border-bottom:1px solid var(--line-2)}
+.md-ms-list{margin-top:5px}
+.md-msi{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;column-gap:6px;
+  min-height:46px;border-bottom:1px solid var(--line-2)}
+.md-msi:last-child{border-bottom:0}
+.md-msi .chk{width:16px;height:16px}
+.md-msi-tx{min-width:0;padding:6px 0}
+.md-msi .t{display:block;font-size:14px;line-height:1.36;letter-spacing:-0.012em;color:var(--ink);
+  word-break:keep-all;overflow-wrap:anywhere}
+.md-msi .s{display:block;margin-top:2px;font-size:11px;letter-spacing:.02em;color:var(--ink-3)}
+.md-msi.on .t{color:var(--ink-3);text-decoration:line-through;
+  text-decoration-color:rgba(138,145,152,.6);text-decoration-thickness:1px}
 
 /* 빈 상태 */
 .empty{padding:34px 0 10px;color:var(--ink-3);font-size:13.5px;line-height:1.8}
@@ -219,7 +232,44 @@ body.is-dragging .task,body.is-dragging .task *{user-select:none;-webkit-user-se
 .wd{display:flex;align-items:baseline;gap:9px;padding-left:2px}
 .wd .dn{font-size:11.5px;letter-spacing:.09em;color:var(--ink-3)}
 .wd .dd{font-size:19px;font-weight:700;letter-spacing:-0.02em}
-.wi-c{display:flex;flex-wrap:wrap;align-items:center;gap:10px 30px;padding:16px 0;min-width:0}
+.wi-c{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 0;min-width:0}
+.wi-tasks{display:flex;flex-wrap:wrap;align-items:center;gap:8px 30px;min-width:0}
+.wi-flags{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;min-width:0}
+.wfl{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;height:24px;padding:0 9px 0 8px;
+  border:1px solid rgba(111,136,120,.42);border-radius:99px;background:rgba(111,136,120,.07);
+  font-size:12px;letter-spacing:-0.008em;color:var(--slate)}
+.wfl .fg{width:11px;height:11px;color:var(--sage)}
+.wfl .pd{font-size:10.5px;font-weight:700;letter-spacing:.01em;color:var(--sage);white-space:nowrap}
+.wfl .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfl.dl{border-color:rgba(67,86,106,.34);background:rgba(67,86,106,.05);color:var(--ink)}
+.wfl.dl .fg,.wfl.dl .pd{color:var(--slate)}
+.wfl.prog{height:auto;padding:0;border:0;border-radius:0;background:none;color:var(--ink-3)}
+.wfl.prog .pd{color:#A7ADB3;font-weight:500}
+.wfl.on{opacity:.55}
+.wfl.on .tx{text-decoration:line-through;text-decoration-color:rgba(138,145,152,.75);text-decoration-thickness:1px}
+
+/* ── 주간 상단 · 이번 주 단계 (7칸 기간 바) ── */
+.wms-blk{margin-top:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.wms-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-right:6px}
+.wms-h .lbl{font-size:11.5px;letter-spacing:.05em;color:var(--ink-3)}
+.wms-h .rng{font-size:11px;color:#A6ACB2}
+.wms-list{margin-top:6px}
+.wms{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;column-gap:12px;
+  width:100%;min-height:30px;padding:0 8px 0 0;border-radius:6px}
+.wms:hover{background:rgba(67,86,106,.028)}
+.wms-track{display:grid;grid-template-columns:repeat(7,7px);gap:2px;width:auto}
+.wms-track i{display:block;height:6px;border-radius:2px;background:#ECEFE9}
+.wms-track i.on{background:rgba(111,136,120,.42)}
+.wms-track i.end{background:var(--sage)}
+.wms-track i.today{outline:1px solid rgba(67,86,106,.42);outline-offset:1px}
+.wms-pd{font-size:11.5px;color:var(--ink-3);letter-spacing:.01em;white-space:nowrap;min-width:56px}
+.wms-tx{min-width:0;font-size:13px;letter-spacing:-0.012em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wms.on .wms-tx{color:var(--ink-3);text-decoration:line-through;
+  text-decoration-color:rgba(138,145,152,.6);text-decoration-thickness:1px}
+.wms.on .wms-track i{background:#F1F3EF}
+.wms.on .wms-track i.end{background:#C3CBC1}
+.wms-late{font-size:10.5px;font-weight:700;color:#9C5A52;white-space:nowrap}
+.wms-blk + .week .wrow:first-child{border-top:0}
 .wi{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:-0.012em;color:var(--ink-2);min-width:0}
 .wi span.tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
 .wi .dot{width:13px;height:13px;border-radius:3px;border:1.2px solid #C9CDC7;flex:none;display:grid;place-items:center}
@@ -379,10 +429,10 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    데드라인 한 칸이 늘어서 한 화면(855)에 맞도록 오른쪽 열의 여백을 조금만 조인다. */
 .col-side .study-wrap{padding-bottom:12px}
 .col-side .prog-blk{margin-top:14px}
-.dl-blk .side-div,.memo-wrap .side-div{margin-top:22px}
-.dl-lbl{margin-top:20px}
-.memo-wrap .memo-lbl{margin-top:20px}
-.col-side .memo{min-height:112px}
+.dl-blk .side-div,.memo-wrap .side-div{margin-top:18px}
+.dl-lbl{margin-top:15px}
+.memo-wrap .memo-lbl{margin-top:15px}
+.col-side .memo{min-height:68px}
 .dl-list{margin-top:11px;display:flex;flex-direction:column}
 .dl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;align-items:start;
   padding:8px 0 9px;border-bottom:1px solid var(--line-2)}
@@ -394,6 +444,25 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dl-dt{margin-top:3px;font-size:11px;letter-spacing:.02em;color:var(--ink-3)}
 .dl-empty{margin-top:10px;font-size:12.5px;color:#B6BCC1}
+
+/* ── 오늘 오른쪽 · 이번 단계 (단계별 학습 연동 r2) ── */
+.ms-blk .side-div{margin-top:18px}
+.ms-lbl{margin-top:15px}
+.ms-list{margin-top:10px;display:flex;flex-direction:column}
+.msi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;align-items:start;
+  padding:7px 0 8px;border-bottom:1px solid var(--line-2)}
+.msi:first-child{padding-top:2px}
+.msi:last-child{border-bottom:0;padding-bottom:0}
+.msi .chk{margin-top:1px}
+.msi .msi-nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  word-break:keep-all;overflow-wrap:anywhere;line-height:1.38}
+.msi.on .msi-nm{color:var(--ink-3);text-decoration:line-through;
+  text-decoration-color:rgba(138,145,152,.6);text-decoration-thickness:1px}
+.msi.late .dl-dt{color:#9C5A52}
+.dday.over{background:rgba(156,90,82,.13);color:#9C5A52}
+.ms-more{margin-top:9px;font-size:11.5px;letter-spacing:-0.005em;color:var(--ink-3);
+  border-bottom:1px solid rgba(138,145,152,.4);padding-bottom:1px}
+.ms-more:hover{color:var(--slate)}
 
 /* ── 목표 · 데드라인 화면 ── */
 .gw{display:grid;grid-template-columns:420px minmax(0,1fr);column-gap:44px;align-items:start;margin-top:24px;padding-right:6px}
@@ -554,7 +623,16 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .wd{gap:7px}
   .wd .dn{font-size:10.5px}
   .wd .dd{font-size:16px}
-  .wi-c{gap:6px 16px;padding:13px 0}
+  .wi-c{gap:5px;padding:11px 0}
+  .wi-tasks{gap:6px 16px}
+  .wfl{height:22px;font-size:11.5px;padding:0 8px 0 7px}
+  .wfl .pd{font-size:10px}
+  .wms-blk{margin-top:12px;padding-bottom:8px}
+  .wms{column-gap:8px;min-height:30px}
+  .wms-track{grid-template-columns:repeat(7,5px)}
+  .wms-pd{font-size:11px;min-width:50px}
+  .wms-tx{font-size:12.5px}
+  .md-msi{min-height:43px}
   .wi{font-size:12.5px;gap:6px}
   .wi span.tx{max-width:150px}
   .wi .dot{width:11px;height:11px;border-radius:2px}
@@ -639,6 +717,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
    - v1.1.0 : 왼쪽 `목표` 메뉴(목표 · 데드라인) 신설 — 핵심 마감일 · 단계별 학습 체크리스트,
               오늘 화면 오른쪽에 데드라인 연동(가까운 3개 · 체크하면 완료)
+   - r2 : 단계별 학습 마감일을 오늘(`이번 단계`) · 주간(날짜별 마감 배지 · `이번 주 단계` 기간 바) ·
+          주간 날짜 팝업에도 함께 띄우고 바로 체크 연동 (`period` → 시작일·마감일)
    ══════════════════════════════════════════════ */
 var VERSION = 'v1.1.0';
 var LS_STATE = 'plana.state.v1';
@@ -648,6 +728,7 @@ var DAYN = ['일','월','화','수','목','금','토'];
 var CHK = '<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#FCFDFD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.3 2.2 4.7-4.9"/></svg>';
 var PENCIL = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l.7-2.8 7.3-7.3a1.2 1.2 0 0 1 1.7 0l.4.4a1.2 1.2 0 0 1 0 1.7L5.8 12.3 3 13z"/><path d="M9.7 4.3l2 2"/></svg>';
 var XICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+var FLAGICON = '<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5v13M5.5 4.7h8.8l-2.3 3.1 2.3 3.1H5.5"/></svg>';
 var CALICON = '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>';
 
 /* ── 작은 도구 ───────────────────────────────── */
@@ -687,6 +768,43 @@ function ddayText(dateStr){
 function mdText(dateStr){
   var d = parseKey(dateStr);
   return d ? ((d.getMonth()+1) + '/' + d.getDate()) : '';
+}
+/* 기준 날짜(refKey)로 본 D-day — `D-DAY` · `D-N` · `D+N` */
+function ddayFrom(dateKey, refKey){
+  var d = parseKey(dateKey), r = parseKey(refKey);
+  if(!d || !r) return null;
+  var n = diffDays(d, r);
+  if(n === 0) return 'D-DAY';
+  return n > 0 ? ('D-' + n) : ('D+' + (-n));
+}
+/* 단계별 학습 `period`(예: `12/20`, `12/21~23`, `12/31~1/2`, `1/4~6`) → 시작일·마감일 `YYYY-MM-DD`
+   · 오늘을 기준으로 가장 가까운 해로 읽는다 (`12/20` → 2026, `1/3` → 2027)
+   · `12/31~1/2` 처럼 마감 월이 시작 월보다 앞이면 해가 넘어간다 (2026-12-31 ~ 2027-01-02)
+   · 해석할 수 없는 자유 텍스트는 null — 오늘·주간에서는 조용히 건너뛴다 */
+function milestoneRange(period, refDate){
+  var s = String(period == null ? '' : period).trim();
+  if(!s) return null;
+  var m = /^(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*[~〜\-–—]\s*(?:(\d{1,2})\s*\/\s*)?(\d{1,2}))?$/.exec(s);
+  if(!m) return null;
+  var m1 = +m[1], d1 = +m[2];
+  if(m1 < 1 || m1 > 12 || d1 < 1 || d1 > 31) return null;
+  var ref = refDate ? midnight(refDate) : midnight(new Date());
+  var start = null, bestDiff = Infinity;
+  for(var y = ref.getFullYear() - 1; y <= ref.getFullYear() + 1; y++){
+    var dt = new Date(y, m1 - 1, d1);
+    if(dt.getMonth() !== m1 - 1 || dt.getDate() !== d1) continue;   /* 2/30 같은 없는 날짜 */
+    var diff = Math.abs(dt.getTime() - ref.getTime());
+    if(diff < bestDiff){ bestDiff = diff; start = dt; }
+  }
+  if(!start) return null;
+  if(!m[4]) return { start:keyOf(start), end:keyOf(start) };
+  var m2 = m[3] ? +m[3] : m1, d2 = +m[4];
+  if(m2 < 1 || m2 > 12 || d2 < 1 || d2 > 31) return null;
+  var ey = start.getFullYear() + (m2 < m1 ? 1 : 0);
+  var end = new Date(ey, m2 - 1, d2);
+  if(end.getMonth() !== m2 - 1 || end.getDate() !== d2) return null;
+  if(end.getTime() < start.getTime()) return null;
+  return { start:keyOf(start), end:keyOf(end) };
 }
 
 /* ── 상태 ────────────────────────────────────── */
@@ -1226,6 +1344,137 @@ function sideDeadlinesHTML(){
     + '<div class="side-h dl-lbl">데드라인</div>' + body + '</div>';
 }
 
+/* ── 단계별 학습 → 오늘 · 주간 · 날짜 팝업 연동 (r2) ──
+   `milestones` 의 period 를 시작일·마감일로 읽어(milestoneRange) 날짜별로 보여 준다. */
+function msPeriodEndText(r){
+  return (r.start === r.end ? '' : '~') + mdText(r.end);
+}
+/* 오늘 화면 오른쪽 · 이번 단계 — 보고 있는 날짜에 걸린 단계 + 미완료로 지남 단계 */
+function sideMilestonesHTML(){
+  var k = curDate;
+  var act = [], over = [];
+  milestonesSorted().forEach(function(m){
+    var r = milestoneRange(m.period);
+    if(!r) return;
+    if(r.start <= k && k <= r.end) act.push({ m:m, r:r });
+    else if(r.end < k && !m.done) over.push({ m:m, r:r });
+  });
+  var overShown = over.slice(-2);
+  var rows = act.concat(overShown).map(function(it){
+    var m = it.m, r = it.r, on = !!m.done, late = r.end < k;
+    var dd = ddayFrom(r.end, k);
+    var dt = msPeriodEndText(r) + (late ? ' · 지남' : '');
+    return '<li class="msi' + (on ? ' on' : '') + (late ? ' late' : '') + '" data-id="' + esc(m.id) + '">'
+      + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(m.title) + ' 완료 표시" data-act="ms-toggle" data-id="' + esc(m.id) + '">' + CHK + '</button>'
+      + '<div class="dl-tx"><div class="dl-nm msi-nm" title="' + esc(m.title) + '">' + esc(m.title) + '</div>'
+      +   '<div class="dl-dt num">' + esc(dt) + '</div></div>'
+      + (dd ? '<span class="dday num' + (late ? ' over' : (dd === 'D-DAY' ? ' dday0' : '')) + '">' + esc(dd) + '</span>' : '')
+      + '</li>';
+  }).join('');
+  var more = over.length > overShown.length
+    ? '<button class="ms-more" data-nav="goal">지난 단계 ' + (over.length - overShown.length) + '개 더 · 목표에서 보기</button>' : '';
+  return '<div class="ms-blk"><div class="side-div"></div>'
+    + '<div class="side-h ms-lbl">이번 단계</div>'
+    + (rows ? '<ul class="ms-list">' + rows + '</ul>' : '<div class="dl-empty">이 날짜에 걸린 학습 단계가 없어요</div>')
+    + more + '</div>';
+}
+/* 주간 · 그 날 마감(단계별 학습 · 핵심 마감일)과 진행 중인 단계를 한 줄 배지로 */
+function weekFlagsHTML(k){
+  var due = [], prog = [];
+  milestonesSorted().forEach(function(m){
+    var r = milestoneRange(m.period);
+    if(!r) return;
+    if(r.end === k){
+      due.push('<span class="wfl due' + (m.done ? ' on' : '') + '" title="' + esc(m.title) + '">'
+        + FLAGICON + '<span class="pd num">' + esc(msPeriodEndText(r)) + '</span><span class="tx">' + esc(m.title) + '</span></span>');
+    }else if(r.start <= k && k < r.end && !m.done){
+      prog.push('<span class="wfl prog" title="' + esc(m.title) + '">'
+        + '<span class="pd">진행</span><span class="tx">' + esc(m.title) + '</span></span>');
+    }
+  });
+  (state.deadlines || []).forEach(function(d){
+    if(d.date === k){
+      due.push('<span class="wfl dl' + (d.done ? ' on' : '') + '" title="' + esc(d.title) + '">'
+        + FLAGICON + '<span class="pd">마감</span><span class="tx">' + esc(d.title) + '</span></span>');
+    }
+  });
+  return due.concat(prog).join('');
+}
+/* 주간 상단 · 이번 주에 걸린 단계별 학습 (7칸 기간 바 + 기간 + 내용) */
+function weekMilestoneSummaryHTML(){
+  var start = parseKey(weekAnchor) || mondayOf(new Date());
+  var end = addDays(start, 6);
+  var sk = keyOf(start), ek = keyOf(end), tk = todayKey();
+  var items = [];
+  milestonesSorted().forEach(function(m){
+    var r = milestoneRange(m.period);
+    if(!r) return;
+    if(r.start <= ek && r.end >= sk) items.push({ m:m, r:r });
+  });
+  if(!items.length) return '';
+  items.sort(function(a, b){
+    if(a.r.start !== b.r.start) return a.r.start < b.r.start ? -1 : 1;
+    if(a.r.end !== b.r.end) return a.r.end < b.r.end ? -1 : 1;
+    return (Number(a.m.order) || 0) - (Number(b.m.order) || 0);
+  });
+  return '<section class="wms-blk">'
+    + '<div class="wms-h"><span class="lbl">이번 주 단계</span><span class="rng num">' + mdText(sk) + ' – ' + mdText(ek) + '</span></div>'
+    + '<ul class="wms-list">' + items.map(function(it){
+        var m = it.m, r = it.r, cells = '';
+        for(var j = 0; j < 7; j++){
+          var dk = keyOf(addDays(start, j));
+          var cls = (r.start <= dk && dk <= r.end) ? (dk === r.end ? 'end' : 'on') : 'off';
+          if(dk === tk) cls += ' today';
+          cells += '<i class="' + cls + '"></i>';
+        }
+        var late = (r.end < tk) && !m.done;
+        return '<li><button class="wms' + (m.done ? ' on' : '') + '" data-act="open-day" data-date="' + esc(r.end) + '" aria-label="' + esc(m.title) + ' · ' + mdText(r.end) + ' 자세히">'
+          + '<span class="wms-track" aria-hidden="true">' + cells + '</span>'
+          + '<span class="wms-pd num">' + esc(m.period) + '</span>'
+          + '<span class="wms-tx">' + esc(m.title) + '</span>'
+          + (late ? '<span class="wms-late">지남</span>' : '')
+          + '</button></li>';
+      }).join('') + '</ul></section>';
+}
+/* 주간 날짜 상세 팝업 · 그 날의 단계별 학습과 마감일 (바로 체크) */
+function modalMsHTML(){
+  if(!modalDate) return '';
+  var k = modalDate;
+  var act = [], dls = [];
+  milestonesSorted().forEach(function(m){
+    var r = milestoneRange(m.period);
+    if(!r) return;
+    if(r.start <= k && k <= r.end) act.push({ m:m, r:r });
+  });
+  (state.deadlines || []).forEach(function(d){ if(d.date === k) dls.push(d); });
+  if(!act.length && !dls.length) return '';
+  var rows = '';
+  act.forEach(function(it){
+    var m = it.m, r = it.r, on = !!m.done;
+    var dd = ddayFrom(r.end, k) || '';
+    rows += '<div class="md-msi' + (on ? ' on' : '') + '">'
+      + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(m.title) + ' 완료 표시" data-act="ms-toggle" data-id="' + esc(m.id) + '">' + CHK + '</button>'
+      + '<span class="md-msi-tx"><span class="t">' + esc(m.title) + '</span>'
+      +   '<span class="s num">' + esc(m.period || '') + ' · 단계별 학습</span></span>'
+      + (dd ? '<span class="dday num' + (dd === 'D-DAY' ? ' dday0' : '') + '">' + esc(dd) + '</span>' : '')
+      + '</div>';
+  });
+  dls.forEach(function(d){
+    var on = !!d.done;
+    var dd = ddayFrom(d.date, k) || '';
+    rows += '<div class="md-msi dl' + (on ? ' on' : '') + '">'
+      + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(d.title) + ' 완료 표시" data-act="dl-toggle" data-id="' + esc(d.id) + '">' + CHK + '</button>'
+      + '<span class="md-msi-tx"><span class="t">' + esc(d.title) + '</span>'
+      +   '<span class="s num">' + mdText(d.date) + ' · 핵심 마감일</span></span>'
+      + (dd ? '<span class="dday num' + (dd === 'D-DAY' ? ' dday0' : '') + '">' + esc(dd) + '</span>' : '')
+      + '</div>';
+  });
+  return '<div class="md-ms">'
+    + '<div class="md-lbl"><span>이 날의 단계별 학습</span></div>'
+    + '<div class="md-ms-list">' + rows + '</div>'
+    + '</div>';
+}
+
 function taskRowHTML(t, dateKey){
   var on = !!t.done;
   return '<li class="task' + (on ? ' on' : '') + '" data-id="' + esc(t.id) + '">'
@@ -1365,6 +1614,7 @@ function todayHTML(){
   +       '<div class="bar"><i id="pBar" style="width:' + p.pct + '%"></i></div>'
   +     '</div>'
   +     sideDeadlinesHTML()
+  +     sideMilestonesHTML()
   +     '<div class="memo-wrap"><div class="side-div"></div>'
   +       '<div class="side-h memo-lbl">메모</div>'
   +       '<textarea class="memo scroll" id="memoField" data-date="' + curDate + '" placeholder="오늘의 메모"></textarea>'
@@ -1565,19 +1815,22 @@ function weekRowsHTML(){
     var k = keyOf(d);
     var day = state.days[k];
     var st = studyLabel(studyOf(day));
-    var items = '', count = '0 / 0';
-    if(day && day.tasks.length){
+    var flags = weekFlagsHTML(k);
+    var items = '', count = '0 / 0', hasTasks = !!(day && day.tasks.length);
+    if(hasTasks){
       var p = progressOf(day);
       count = p.done + ' / ' + p.total;
       items = day.tasks.slice().sort(function(a,b){ return ts(a.ord) - ts(b.ord); }).map(function(t){
         return '<span class="wi' + (t.done ? ' on' : '') + '"><span class="dot">' + CHK + '</span><span class="tx">' + esc(t.title) + '</span></span>';
       }).join('');
-    }else{
+    }else if(!flags){
       items = '<span class="wi-none">—</span>';
     }
     html += '<button class="wrow' + (k === tk ? ' today' : '') + '" data-act="open-day" data-date="' + k + '" aria-label="' + fmtDate(d) + ' 자세히">'
       + '<span class="wd"><span class="dn">' + DAYN[d.getDay()] + '</span><span class="dd num">' + d.getDate() + '</span></span>'
-      + '<span class="wi-c">' + items + '</span>'
+      + '<span class="wi-c">' + (items ? '<span class="wi-tasks">' + items + '</span>' : '')
+      +   (flags ? '<span class="wi-flags">' + flags + '</span>' : '')
+      + '</span>'
       + '<span class="wc num">' + count + (st ? '<i>' + st + '</i>' : '') + '</span>'
       + '</button>';
   }
@@ -1605,6 +1858,7 @@ function weekHTML(){
   +   '</div>'
   + '</div>'
   + '<div class="hr"></div>'
+  + weekMilestoneSummaryHTML()
   + '<div class="week scroll" id="weekList">' + weekRowsHTML() + '</div>';
 }
 
@@ -2038,6 +2292,7 @@ function drawModal(){
     + '<div class="md-body scroll">'
     +   '<div class="md-study"><div class="md-lbl"><span>순공시간</span></div>'
     +     studyFieldsHTML('mdStH', 'mdStM', null, studyMin, 'mdAddH', 'mdAddM') + '</div>'
+    +   modalMsHTML()
     +   '<div class="md-lbl" style="margin-top:4px"><span>그날의 공부</span><span class="cnt num">' + p.done + ' / ' + p.total + '</span></div>'
     +   '<div class="md-tasks">' + rows + '</div>'
     +   quickAddHTML(day, 'mdQa')
@@ -2970,6 +3225,7 @@ document.addEventListener('click', function(e){
     touchDeadlines();
     if(view === 'today') qaStash();
     render();
+    if(modalDate) drawModal();
     toast(dlT.done ? '마감일을 완료했어요' : '완료를 풀었어요');
     return;
   }
@@ -2994,7 +3250,9 @@ document.addEventListener('click', function(e){
     msT.done = !msT.done;
     msT.updatedAt = Date.now();
     touchMilestones();
+    if(view === 'today') qaStash();
     render();
+    if(modalDate) drawModal();
     toast(msT.done ? '학습 단계를 완료했어요' : '완료를 풀었어요');
     return;
   }
