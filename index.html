@@ -1451,7 +1451,7 @@ function weekCellHTML(k){
     + '<div class="wmem"' + (memoOpen ? '' : ' hidden') + '>'
     +   '<textarea class="wmem-ta scroll" data-date="' + k + '" placeholder="이 날의 메모" aria-label="' + esc(fmtDate(d)) + ' 메모">' + esc(memo) + '</textarea>'
     + '</div>'
-    + '<div class="dqa"><span class="qa-pl" aria-hidden="true">+</span>'
+    + '<div class="dqa">'
     +   '<input class="wq-in" id="wq-' + k + '" data-date="' + k + '" type="text" maxlength="120" placeholder="과목 / 내용 / 분" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="' + esc(fmtDate(d)) + ' 과목 / 내용 / 분" value="' + esc(weekDrafts[k] || '') + '">'
     + '</div>'
     + '</section>';
