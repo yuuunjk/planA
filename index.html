@@ -135,8 +135,16 @@ svg{display:block;flex:none}
 .task .t{display:block;font-size:16px;letter-spacing:-0.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbtn:hover .t{color:var(--slate)}
 .task.on .t{color:var(--ink-3)}
-.task .m{font-size:12.5px;color:var(--ink-3);white-space:nowrap;padding-right:6px}
-.task.on .m{color:#A7ADB3}
+/* ── 할 일 행 시간 입력칸 (r9) : × 바로 왼쪽에서 분을 바로 적는다 ── */
+.task .task-min{display:flex;align-items:center;justify-content:flex-end;gap:3px;white-space:nowrap;padding-right:4px}
+.task .min-in{width:42px;height:32px;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:#FFFFFF;
+  text-align:right;font-size:12.5px;letter-spacing:-.01em;color:var(--ink-3);outline:0;
+  transition:border-color .12s,box-shadow .12s,color .12s}
+.task .min-in::placeholder{color:#C6CBC6}
+.task .min-in:focus{border-color:#C3CBC1;box-shadow:0 0 0 3px rgba(111,136,120,.09);color:var(--ink)}
+.task.on .min-in{color:#A7ADB3}
+.task .task-min .u{font-style:normal;font-size:11.5px;color:var(--ink-3)}
+.task.on .task-min .u{color:#A7ADB3}
 
 /* ── 항목 지우기 (×) : 은은하게, 누르기는 편하게 ── */
 .task-del{width:36px;height:44px;border-radius:8px;display:grid;place-items:center;
@@ -622,8 +630,10 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
   .qa-f input::placeholder{font-size:13px}
   .chk{width:16px;height:16px}
   .task .t{font-size:14.5px}
-  .task .m{font-size:11.5px}
   .task .num{font-size:11.5px}
+  .task .task-min{gap:2px;padding-right:2px}
+  .task .min-in{width:38px;height:32px;padding:0 4px}
+  .task .task-min .u{font-size:10.5px}
   .col-side{margin-top:18px;padding-top:17px;padding-bottom:6px}
   .side-h{font-size:11px}
   .prow{margin-top:8px;gap:6px}
@@ -761,6 +771,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    - r7 : 주간 화면을 4칸(월~목) + 3칸(금·토·일) + `이번 주 요약` 카드(주간 진행률 · 총 순공시간 · 가까운 중간 목표)
           그리드로 개편 — 날짜 칸 안에서 바로 체크·수정·삭제·바로 입력(Enter · 포커스 아웃 즉시 저장)·메모 펼침,
           날짜별 상세 팝업 제거
+   - r9 : 오늘 목록 각 줄 `×` 왼쪽에 분 입력칸 — 숫자를 적으면 그 자리에서 저장·순공시간 재계산·동기화
    ══════════════════════════════════════════════ */
 var VERSION = 'v1.1.0';
 var LS_STATE = 'plana.state.v1';
@@ -1608,11 +1619,46 @@ function taskRowHTML(t, dateKey){
     + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"'
     + ' data-act="toggle" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="완료 표시">' + CHK + '</button>'
     + '<button class="tbtn" data-act="edit" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="수정"><span class="t">' + esc(t.title) + '</span></button>'
-    + '<span class="m num">' + (t.min ? esc(t.min) + '분' : '') + '</span>'
+    + '<span class="task-min">'
+    +   '<input class="min-in num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" spellcheck="false" enterkeyhint="done"'
+    +     ' data-date="' + dateKey + '" data-id="' + esc(t.id) + '" value="' + (t.min ? esc(t.min) : '') + '" placeholder="0"'
+    +     ' aria-label="' + esc(t.title) + ' 소요 시간(분)">'
+    +   '<i class="u">분</i>'
+    + '</span>'
     + '<button class="task-del" data-act="row-del" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="항목 지우기" title="지우기">'
     +   '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
     + '</button>'
     + '</li>';
+}
+
+/* 오늘 목록 시간 바로 입력 (r9) : × 왼쪽 칸에 분을 적으면 그 자리에서 저장·순공시간 재계산
+   · 숫자만 남기고 1~600분으로 맞춘다(0·빈칸이면 시간 없음).
+   · 입력할 때마다 `min`을 고치고 `touch(day)` → 저장·시트 동기화(1.6초 묶음).
+   · 목록 전체를 다시 그리지 않고 `refreshToday()`로 순공시간·진행률만 갱신해 포커스를 지킨다. */
+function minInputValue(raw){
+  var digits = String(raw == null ? '' : raw).replace(/[^0-9]/g, '').replace(/^0+/, '');
+  if(!digits) return '';
+  var n = parseInt(digits, 10);
+  if(!isFinite(n) || n <= 0) return '';
+  return String(Math.min(n, 600));
+}
+function applyTaskMin(el){
+  if(!el) return;
+  var dateKey = el.getAttribute('data-date') || curDate;
+  var id = el.getAttribute('data-id');
+  var day = getDay(dateKey, false);
+  if(!day) return;
+  var t = null;
+  day.tasks.forEach(function(x){ if(x.id === id) t = x; });
+  if(!t) return;
+  var val = minInputValue(el.value);
+  if(el.value !== val) el.value = val;
+  if(String(t.min || '') !== val){
+    t.min = val;
+    t.updatedAt = Date.now();
+    touch(day);
+    if(dateKey === curDate && view === 'today') refreshToday();
+  }
 }
 
 /* 바로 입력칸 — 버튼 없이 한 줄로 적고 Enter(또는 칸에서 나가기)로 목록에 들어간다 (r12)
@@ -3501,6 +3547,24 @@ document.addEventListener('keydown', function(e){
   }
   /* 주간 날짜 칸 바로 입력칸 : Enter 로 그 자리에서 추가 (한글 조합 중 Enter는 넘긴다) */
   var tg = e.target;
+  /* 오늘 목록 시간 입력칸 (r9) : Enter 로 저장하고 빠져나오기 · Esc 로 되돌리기 */
+  if(tg && tg.classList && tg.classList.contains('min-in')){
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter' || e.keyCode === 13){
+      e.preventDefault();
+      applyTaskMin(tg);
+      try{ tg.blur(); }catch(err){}
+      return;
+    }
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      var prev = tg.getAttribute('data-prev');
+      if(prev !== null) tg.value = prev;
+      applyTaskMin(tg);
+      try{ tg.blur(); }catch(err){}
+      return;
+    }
+  }
   if(tg && tg.classList && tg.classList.contains('wq-in')){
     if(e.isComposing || e.keyCode === 229) return;
     if(e.key === 'Enter' || e.keyCode === 13){
@@ -3552,6 +3616,8 @@ document.addEventListener('keydown', function(e){
 document.addEventListener('input', function(e){
   var t = e.target;
   if(!t) return;
+  /* 오늘 목록 시간 입력칸 (r9) : 숫자만 남기고 그 자리에서 저장·순공시간 재계산 */
+  if(t.classList && t.classList.contains('min-in')){ applyTaskMin(t); return; }
   /* 주간 날짜 칸 : 바로 입력칸 초안 · 이 날의 메모 (저장 구조는 오늘 화면 메모와 같다) */
   if(t.classList && t.classList.contains('wq-in')){
     weekDrafts[t.getAttribute('data-date')] = String(t.value || '');
@@ -3626,6 +3692,19 @@ document.addEventListener('focusout', function(e){
     weekQuickCommit(wk, false);
     return;
   }
+});
+
+/* 오늘 목록 시간 입력칸 (r9) : 누르면 숫자를 골라 둬서 바로 새 숫자로 바꿔 적게 · 빠져나가면 표시값 정리 */
+document.addEventListener('focusin', function(e){
+  var t = e.target;
+  if(t && t.classList && t.classList.contains('min-in')){
+    t.setAttribute('data-prev', t.value);
+    setTimeout(function(){ if(document.activeElement === t){ try{ t.select(); }catch(err){} } }, 0);
+  }
+});
+document.addEventListener('focusout', function(e){
+  var t = e.target;
+  if(t && t.classList && t.classList.contains('min-in')) applyTaskMin(t);
 });
 
 /* 바로 입력칸에서 포커스가 바깥으로 나가면 그때 넣는다 (빈 칸이면 아무 일 없음) */
