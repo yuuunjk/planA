@@ -480,11 +480,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 .dl-blk .side-div{margin-top:18px}
 .dl-lbl{margin-top:15px}
 .dl-list{margin-top:11px;display:flex;flex-direction:column}
-.dl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;align-items:start;
+/* `.dl` 은 오늘 오른쪽 중간 목표 목록 안에서만 — 주간 배지(.msms.dl)와 겹치지 않게 범위를 좁힌다 */
+.dl-list .dl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;align-items:start;
   padding:8px 0 9px;border-bottom:1px solid var(--line-2)}
-.dl:first-child{padding-top:2px}
-.dl:last-child{border-bottom:0;padding-bottom:0}
-.dl .chk{margin-top:1px}
+.dl-list .dl:first-child{padding-top:2px}
+.dl-list .dl:last-child{border-bottom:0;padding-bottom:0}
+.dl-list .dl .chk{margin-top:1px}
 .dl-tx{min-width:0}
 .dl-nm{font-size:13px;line-height:1.4;letter-spacing:-0.012em;color:var(--ink);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -511,7 +512,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 .ms-more:hover{color:var(--slate)}
 
 /* ── 중간 목표 화면 ── */
-.gw{display:grid;grid-template-columns:420px minmax(0,1fr);column-gap:44px;align-items:start;margin-top:24px;padding-right:6px}
+.gw{display:grid;grid-template-columns:480px minmax(0,1fr);column-gap:40px;align-items:start;margin-top:24px;padding-right:6px}
 .gcol{min-width:0;display:flex;flex-direction:column}
 .sec-cnt{font-size:11.5px;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
 .sec-cnt b{font-weight:700;color:var(--ink-2)}
@@ -581,6 +582,136 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 /* 중간 목표 두 칸이 좁아지면(가로 1180 이하) 한 열로 */
 @media (max-width:1180px){
   .gw{grid-template-columns:minmax(0,1fr);row-gap:38px;margin-top:20px}
+}
+
+/* ══════════ v1.2.0 — 인강/자습 구분 · 전체 진척률 · 기출 풀이·누적 오답 · 밀린 학습 ══════════ */
+/* 시험 목표 이름이 길어도(예: 한능검 3급 (제82회 · 목표 75~80점)) 넓은 화면에서 다 보이게 */
+.goal .name{max-width:340px}
+/* 할 일 구분 칩 — 인강(슬레이트) / 자습(세이지), 누르면 전환 */
+.kc{flex:none;display:inline-flex;align-items:center;height:19px;padding:0 5px 1px;border-radius:4px;
+  border:1px solid rgba(111,136,120,.36);background:rgba(111,136,120,.08);
+  font-size:10.5px;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--sage);
+  cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color .12s,background .12s}
+.kc.lecture{border-color:rgba(67,86,106,.28);background:rgba(67,86,106,.07);color:var(--slate)}
+.kc:hover{border-color:rgba(67,86,106,.45)}
+.task .tbtn{display:flex;align-items:center;gap:7px}
+.task .tbtn .t{flex:1 1 auto;min-width:0}
+.task.on .kc{opacity:.62}
+/* 주간 칸 할 일 */
+.dt-b{display:flex;align-items:flex-start;gap:6px}
+.dt-b .kc{height:18px;margin-top:1px;padding:0 4px 1px;font-size:10px}
+.dt-b .dt-t{flex:1 1 auto;min-width:0}
+.dt.done .kc{opacity:.62}
+
+/* 순공시간 분리 집계 — 인강 ○○분 · 자습 ○○분 */
+.study-split{margin-top:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px;white-space:nowrap;
+  font-size:11.5px;letter-spacing:.01em;color:var(--ink-3)}
+.study-split b{font-weight:700;color:var(--ink-2)}
+.study-split .dot{margin:0 3px;color:#C6CBC6}
+.study-split .sl{letter-spacing:.04em}
+.wsum .ws-split{margin-top:4px;font-size:11px;color:var(--ink-2);letter-spacing:.01em;white-space:nowrap}
+.wsum .ws-split em{font-style:normal;color:#C6CBC6;margin:0 4px}
+.wsum .ws-split b{font-weight:700}
+.wsum .ws-split b.lc{color:var(--slate)}
+.wsum .ws-split b.sf{color:var(--sage)}
+
+/* 밀린 학습 오늘로 옮기기 (오늘 목록 위 — 조용한 띠) */
+.od-bar{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;
+  padding:8px 12px;border:1px dashed rgba(111,136,120,.5);border-radius:8px;background:rgba(111,136,120,.045);
+  font-size:12px;letter-spacing:-.005em;color:var(--ink-2)}
+.od-bar b{font-weight:700;color:var(--slate)}
+.od-btn{font-size:12px;font-weight:700;color:var(--slate);white-space:nowrap;
+  border-bottom:1px solid rgba(67,86,106,.35);padding-bottom:1px}
+.od-btn:hover{color:var(--ink)}
+.od-bar + .groups{margin-top:18px}
+
+/* 목표 화면 — 📊 전체 진척률 요약 바 */
+.ov{margin-top:22px;padding:16px 18px 15px;border:1px solid var(--line);border-radius:12px;
+  background-color:#FFFFFF;background-image:var(--tex-all);background-size:800px 800px;background-repeat:repeat;background-blend-mode:multiply}
+.ov-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ov-t{font-size:13.5px;font-weight:700;letter-spacing:-.012em;color:var(--ink)}
+.ov-all{font-size:11.5px;color:var(--ink-3)}
+.ov-all b{font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--slate);margin-right:2px}
+.ov-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:12px}
+.ov-c{min-width:0}
+.ov-l{font-size:11px;letter-spacing:.05em;color:var(--ink-3)}
+.ov-v{display:flex;align-items:baseline;gap:7px;margin-top:5px;white-space:nowrap}
+.ov-v b{font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.ov-v span{font-size:11.5px;color:var(--ink-3)}
+.ov-bar{height:4px;background:#E9EBE6;border-radius:99px;margin-top:8px;overflow:hidden}
+.ov-bar i{display:block;height:100%;background:var(--sage);border-radius:99px}
+
+/* 목표 화면 — 📝 기출 풀이 · 누적 오답 */
+.qz-sec{margin-top:34px;padding:24px 0 30px;border-top:1px solid var(--line)}
+.qz-ref{margin-top:7px;font-size:11.5px;line-height:1.6;color:var(--ink-3);letter-spacing:-.005em}
+.qz-sum{margin-top:13px;display:flex;flex-wrap:wrap;gap:10px}
+.qz-stat{flex:1 1 220px;min-width:0;padding:11px 14px 12px;border:1px solid var(--line-2);border-radius:10px;background:#FDFEFC}
+.qz-l{display:block;font-size:11px;letter-spacing:.05em;color:var(--ink-3)}
+.qz-v{display:block;margin-top:4px;font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1.15;color:var(--ink);white-space:nowrap}
+.qz-v span{font-size:11.5px;font-weight:500;color:var(--ink-3);letter-spacing:.02em;margin-left:3px}
+.qz-v em{font-style:normal;font-size:12px;font-weight:500;color:var(--sage);letter-spacing:0;margin-left:6px}
+.qz-s{display:block;margin-top:3px;font-size:11px;color:var(--ink-3);letter-spacing:.01em}
+.qz-form{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.qz-r1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qz-form input{height:36px;padding:0 11px;border:1px solid var(--line-2);border-radius:7px;background:#FFFFFF;
+  font-size:13px;letter-spacing:-.01em;color:var(--ink);outline:0;min-width:0;transition:border-color .12s,box-shadow .12s}
+.qz-form input::placeholder{color:#B6BCC1}
+.qz-form input:focus{border-color:#C3CBC1;box-shadow:0 0 0 3px rgba(111,136,120,.09)}
+.qz-date{flex:none;width:136px;font-size:12.5px !important}
+.qz-name{flex:1 1 180px}
+.qz-num{flex:none;display:inline-flex;align-items:center;gap:4px}
+.qz-num input{width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.qz-num i{font-style:normal;color:var(--ink-3);font-size:12px}
+.qz-num em{font-style:normal;min-width:42px;text-align:right;font-size:12.5px;font-weight:700;color:var(--slate);letter-spacing:-.01em}
+.qz-r1 .btn{flex:none;height:36px;padding:0 14px;font-size:12.5px}
+.qz-wrong{width:100%}
+.qz-bar{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qz-chips{display:flex;gap:6px}
+.qz-chip{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:#FFFFFF;font-size:12px;color:var(--ink-2)}
+.qz-chip.on{border-color:#B9C6BC;background:#FAFCFA;color:var(--slate);font-weight:700}
+.qz-cnt{font-size:11.5px;color:var(--ink-3)}
+.qz-list{margin-top:6px}
+.qz-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto 26px;align-items:center;column-gap:10px;
+  min-height:54px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.qz-row:first-child{border-top:1px solid var(--line-2)}
+.qz-dt{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.qz-tx{min-width:0}
+.qz-nm{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:13.5px;letter-spacing:-.012em;color:var(--ink);
+  word-break:keep-all;overflow-wrap:anywhere}
+.qz-sc{font-size:11.5px;font-weight:700;color:var(--slate);letter-spacing:.01em;white-space:nowrap}
+.qz-wm{margin-top:3px;font-size:12px;line-height:1.5;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+.qz-row.on .qz-nm{color:var(--ink-3)}
+.qz-rv{flex:none;height:26px;padding:0 9px;border:1px solid rgba(111,136,120,.45);border-radius:99px;background:rgba(111,136,120,.06);
+  font-size:11px;font-weight:700;color:var(--sage);white-space:nowrap}
+.qz-rv.on{border-color:var(--line);background:#FFFFFF;color:var(--ink-3);font-weight:500}
+.qz-rv.none{border-color:transparent;background:none;color:#B6BCC1;padding:0 4px}
+.qz-x{width:26px;height:34px;border-radius:7px;display:grid;place-items:center;color:#C6CBC6}
+.qz-x:hover{color:#9C5A52;background:rgba(156,90,82,.06)}
+.qz-empty{padding:16px 0 4px;font-size:12.5px;color:#B6BCC1}
+@media (max-width:700px){
+  .goal .name{max-width:200px}
+  .task .tbtn{gap:6px}
+  /* 폰에서는 구분 칩이 들어가도 제목이 두 줄까지 들어가게 */
+  .groups .task{height:auto;min-height:54px;padding:7px 0}
+  .groups .task .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere}
+  .kc{height:18px;padding:0 4px 1px;font-size:10px}
+  .study-split{margin-top:8px;font-size:11px}
+  .od-bar{margin-top:14px;padding:8px 10px;font-size:11.5px}
+  .ov{margin-top:16px;padding:13px 14px}
+  .ov-g{gap:10px}
+  .ov-v{flex-direction:column;align-items:flex-start;gap:1px}
+  .ov-v b{font-size:17px}
+  .qz-sec{margin-top:26px;padding:18px 0 26px}
+  .qz-r1{gap:6px}
+  .qz-date{width:100%;height:38px}
+  .qz-name{flex:1 1 100%}
+  .qz-num{flex:1 1 100%;min-width:0;width:100%}
+  .qz-num input{flex:1 1 0;width:0;min-width:0;height:38px;font-size:16px}
+  .qz-wrong{height:38px;font-size:16px}
+  .qz-form input::placeholder{font-size:13px}
+  .qz-r1 .btn{flex:1 1 100%;height:38px}
+  .qz-row{grid-template-columns:36px minmax(0,1fr) auto 24px;column-gap:7px}
+  .qz-rv{height:28px;padding:0 8px}
 }
 
 /* ══════════ 태블릿 세로 이하 : 오른쪽 열을 아래로 ══════════ */
@@ -759,9 +890,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 'use strict';
 
 /* ══════════════════════════════════════════════
-   planA · 스터디 플래너  v1.1.0
+   planA · 스터디 플래너  v1.2.0
    - 이 기기(localStorage)에 먼저 저장하고, 구글 시트(Apps Script)로 여러 기기와 맞춘다.
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
+   - v1.2.0 : 한능검 새 계획(시드 v2 · `seedV2At` 1회) + 할 일 인강/자습 구분(`kind`)과 시간 분리 집계
+              + 목표 탭 `📊 전체 진척률` · `📝 기출 풀이 · 누적 오답`(`quizLogs`)
+              + 오늘 탭 `밀린 학습 N건 오늘로 옮기기`
    - v1.1.0 : 왼쪽 `목표` 메뉴(중간 목표) 신설 — 핵심 마감일 · 단계별 학습 체크리스트,
               오늘 화면 오른쪽에 중간 목표 연동(가까운 3개 · 체크하면 완료)
    - r4 : 오늘 화면 오른쪽(모바일 하단) `메모` 블록 제거 — 주간 날짜 팝업 메모와 저장·동기화(`memo`)는 그대로
@@ -773,7 +907,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
           날짜별 상세 팝업 제거
    - r9 : 오늘 목록 각 줄 `×` 왼쪽에 분 입력칸 — 숫자를 적으면 그 자리에서 저장·순공시간 재계산·동기화
    ══════════════════════════════════════════════ */
-var VERSION = 'v1.1.0';
+var VERSION = 'v1.2.0';
 var LS_STATE = 'plana.state.v1';
 var LS_CFG   = 'plana.sync.v1';
 var LS_META  = 'plana.meta.v1';
@@ -866,11 +1000,12 @@ function blankState(){
            subjects:[], subjectsUpdatedAt:0, links:[], linksUpdatedAt:0,
            deadlines:[], deadlinesUpdatedAt:0,
            milestones:[], milestonesUpdatedAt:0,
-           seedAt:0, days:{} };
+           quizLogs:[], quizLogsUpdatedAt:0,
+           seedAt:0, seedV2At:0, days:{} };
 }
 function normGoal(g){
   if(!g || typeof g !== 'object') return null;
-  var name = String(g.name || '').trim().slice(0,24);
+  var name = String(g.name || '').trim().slice(0,40);
   var date = String(g.date || '').trim().slice(0,10);
   if(!name && !date) return null;
   if(date && !parseKey(date)) date = '';
@@ -970,10 +1105,38 @@ function normTask(t){
     subject: String(t.subject || '').trim(),
     title: title,
     min: (t.min === 0 || t.min) ? (parseInt(t.min, 10) || '') : '',
+    kind: (t.kind === 'lecture') ? 'lecture' : 'self',   /* 인강 | 자습 (미지정 = 자습) */
     done: !!t.done,
     ord: ts(t.ord) || ts(t.updatedAt),
     updatedAt: ts(t.updatedAt)
   };
+}
+/* 기출 풀이 · 누적 오답 기록 — { id, date, name, correct, total, wrong, reviewDone, updatedAt } */
+function normQuiz(q){
+  if(!q || typeof q !== 'object') return null;
+  var name = String(q.name || '').trim().slice(0,40);
+  if(!name) return null;
+  var total = parseInt(q.total, 10);
+  if(!isFinite(total) || total < 1) return null;
+  total = Math.min(total, 200);
+  var correct = parseInt(q.correct, 10);
+  if(!isFinite(correct) || correct < 0) correct = 0;
+  if(correct > total) correct = total;
+  var date = String(q.date || '').trim().slice(0,10);
+  if(!parseKey(date)) date = '';
+  return { id:String(q.id || uid()), date:date, name:name, correct:correct, total:total,
+           wrong:String(q.wrong || '').trim().slice(0,400), reviewDone:!!q.reviewDone, updatedAt:ts(q.updatedAt) };
+}
+function normQuizLogs(list){
+  var out = [], seen = {};
+  (Array.isArray(list) ? list : []).forEach(function(q){
+    var n = normQuiz(q);
+    if(!n) return;
+    if(seen[n.id]) n.id = uid();
+    seen[n.id] = 1;
+    out.push(n);
+  });
+  return out.slice(-400);
 }
 function normDay(d){
   if(!d || typeof d !== 'object' || !d.date) return null;
@@ -1029,7 +1192,12 @@ function normState(o){
     st.milestones = normMilestones(o.milestones);
     st.milestonesUpdatedAt = ts(o.milestonesUpdatedAt);
   }
+  if(Array.isArray(o.quizLogs)){
+    st.quizLogs = normQuizLogs(o.quizLogs);
+    st.quizLogsUpdatedAt = ts(o.quizLogsUpdatedAt);
+  }
   st.seedAt = ts(o.seedAt);
+  st.seedV2At = ts(o.seedV2At);
   if(o.days && typeof o.days === 'object'){
     Object.keys(o.days).forEach(function(k){
       var d = normDay(o.days[k]);
@@ -1056,91 +1224,151 @@ function save(){
 }
 
 /* ══════════════════════════════════════════════
-   한능검 3급 학습 계획 — 처음 한 번만 일반 데이터로 넣는다 (v1.1.0)
-   · 사용자가 직접 입력한 것과 똑같은 일반 레코드라서 고치기·완료·삭제가 그대로 저장·동기화된다.
-   · `seedAt` 이 한 번 찍히면 다시 넣지 않는다 — 다 지우거나 고쳐도 되살아나지 않는다.
-   · 시트가 연결돼 있으면 먼저 시트에서 받아 본 뒤에만(다른 기기에서 이미 채웠는지 확인) 넣는다.
+   한능검 3급 학습 계획 v2 — 아직 v2가 적용되지 않았을 때 한 번만 일반 데이터로 넣는다 (v1.2.0)
+   · v1.1.0에서 넣었던 옛 시드(seed_dl_* · seed_ms_* · seed_t_20261220_*)는 새 계획으로 교체한다.
+   · 사용자가 직접 추가·수정한 목표·마감일·학습 단계·할 일은 지우지 않고 그대로 둔다(시드 접두사가 아닌 것).
+   · `seedV2At` 이 한 번 찍히면 다시 넣지 않는다 — 다 지우거나 고쳐도 되살아나지 않는다.
+   · 시트가 연결돼 있으면 먼저 시트에서 받아 본 뒤에만(다른 기기에서 이미 v2를 넣었는지 확인) 넣는다.
    ══════════════════════════════════════════════ */
-var SEED_GOAL = { id:'seed_goal_hanneung3', name:'한능검 3급', date:'2027-02-13' };
+var SEED_GOAL = { id:'seed_goal_hanneung3', name:'한능검 3급 (제82회 · 목표 75~80점)', date:'2027-02-13' };
 var SEED_DEADLINES = [
-  { id:'seed_dl_1', title:'7일의 기적 완강 · 누적 310제', date:'2027-01-03', done:false },
-  { id:'seed_dl_2', title:'시대별 오답 1회독', date:'2027-01-06', done:false },
-  { id:'seed_dl_3', title:'기출 500제 1회독 완료', date:'2027-01-28', done:false },
-  { id:'seed_dl_4', title:'실전 점수 75점 이상 안정화', date:'2027-02-05', done:false },
-  { id:'seed_dl_5', title:'한능검 3급 이상 취득', date:'2027-02-13', done:false },
-  { id:'seed_dl_6', title:'선사·여러 나라 40제 풀기', date:'2026-12-18', done:true },
-  { id:'seed_dl_7', title:'삼국 시대 20제 풀기', date:'2026-12-19', done:true }
+  { id:'seedv2_dl_done1', title:'고려 시대까지 인강 수강 완료', date:'2026-12-24', done:true },
+  { id:'seedv2_dl_done2', title:'선사·여러나라·삼국 기출 각 20문제 완료', date:'2026-12-24', done:true },
+  { id:'seedv2_dl_1', title:'7일의 기적 완강 및 시대별 기출 완료', date:'2027-01-03', done:false },
+  { id:'seedv2_dl_2', title:'시대별 기출 PDF 누적 오답 1회독', date:'2027-01-06', done:false },
+  { id:'seedv2_dl_3', title:'기출 500제 1회독 완료', date:'2027-01-28', done:false },
+  { id:'seedv2_dl_4', title:'누적 오답 복습·실전 75~80점 안정화', date:'2027-02-05', done:false },
+  { id:'seedv2_dl_5', title:'반복 오답·핵심 개념 최종 정리', date:'2027-02-12', done:false },
+  { id:'seedv2_dl_6', title:'제82회 한능검 시험 응시', date:'2027-02-13', done:false }
 ];
 var SEED_MILESTONES = [
-  ['12/20','통일 신라·발해 인강·판서 복습 · 20문제'],
-  ['12/21~23','고려 인강·판서 복습 · 40문제'],
-  ['12/24~26','조선 전기 인강·판서 복습 · 40문제'],
-  ['12/27~28','조선 후기 인강·판서 복습 · 40문제'],
-  ['12/29~30','개항기 인강·판서 복습 · 40문제'],
-  ['12/31~1/2','일제 강점기 인강·판서 복습 · 40문제'],
-  ['1/3','현대사 인강·판서 복습 · 30문제'],
-  ['1/4~6','시대별 100제 누적 오답 1회독'],
-  ['1/7~8','제71회 기출 및 오답'],
-  ['1/9~10','제72회 기출 및 오답'],
-  ['1/11~12','제73회 기출 및 오답'],
-  ['1/13~14','제74회 기출 및 오답'],
-  ['1/15~16','제75회 기출 및 오답'],
-  ['1/17~18','제76회 기출 및 오답'],
-  ['1/19~20','제77회 기출 및 오답'],
-  ['1/21~22','제78회 기출 및 오답'],
-  ['1/23~24','누적 오답 및 밀린 진도 보충'],
-  ['1/25~26','제79회 기출 및 오답'],
-  ['1/27~28','제80회 기출 및 오답'],
-  ['1/29~30','제71~75회 누적 오답'],
-  ['1/31~2/1','제76~80회 누적 오답'],
-  ['2/2~3','제81회 기출 및 오답'],
-  ['2/4~5','취약 시대 보충 및 추가 기출'],
-  ['2/6','선사·삼국·남북국 오답'],
-  ['2/7','고려 오답'],
-  ['2/8','조선 전기·후기 오답'],
-  ['2/9','개항기 오답'],
-  ['2/10','일제 강점기·현대사 오답'],
-  ['2/11','반복해서 틀리는 문제 총정리'],
-  ['2/12','판서 전체 복습 및 전야제'],
-  ['2/13','한능검 시험']
+  ['12/25', '고려 기출 20문제 · 조선 전기 1교시(23분)'],
+  ['12/26', '조선 전기 2~3교시(24분) · 기출 20문제'],
+  ['12/27', '조선 후기 1교시(24분) · 기출 10문제'],
+  ['12/28', '조선 후기 2~3교시(31분) · 기출 10문제'],
+  ['12/29', '개항기 1~4교시(45분) · 기출 10문제'],
+  ['12/30', '개항기 5~7교시(23분) · 기출 10문제'],
+  ['12/31', '일제 강점기 1~2교시(41분) · 기출 10문제'],
+  ['1/1', '일제 강점기 3교시(14분) · 기출 10문제'],
+  ['1/2', '현대사 1교시(25분) · 기출 10문제'],
+  ['1/3', '현대사 2~3교시(25분) · 기출 10문제'],
+  ['1/4~6', '시대별 기출 PDF 누적 오답 1회독'],
+  ['1/7~28', '기출 500제 1회독 완료'],
+  ['1/29~2/5', '누적 오답 복습 및 추가 실전 기출 풀이'],
+  ['2/6~12', '반복 오답 및 핵심 개념 최종 정리'],
+  ['2/13', '제82회 한능검 시험 응시']
 ];
-var SEED_TODAY = '2026-12-20';
-/* 아직 한 번도 채우지 않았을 때만 1회 — 이미 `seedAt` 이 있으면 아무것도 하지 않는다 */
-function applySeed(){
-  if(state.seedAt) return false;
+/* 12/25 ~ 1/3 하루 할 일 — 인강(lecture) 과 자습(self)을 나눠 넣는다 */
+var SEED_DAYS = {
+  '2026-12-25': [
+    { kind:'lecture', title:'조선 전기 1교시 수강 및 판서 복습', min:23 },
+    { kind:'self',    title:'고려 시대 기출 20문제 풀이 및 오답 표시', min:25 }
+  ],
+  '2026-12-26': [
+    { kind:'lecture', title:'조선 전기 2~3교시 수강 및 판서 복습', min:24 },
+    { kind:'self',    title:'조선 전기 기출 20문제 풀이 및 오답 표시', min:25 }
+  ],
+  '2026-12-27': [
+    { kind:'lecture', title:'조선 후기 1교시 수강 및 판서 복습', min:24 },
+    { kind:'self',    title:'조선 후기 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2026-12-28': [
+    { kind:'lecture', title:'조선 후기 2~3교시 수강 및 판서 복습', min:31 },
+    { kind:'self',    title:'조선 후기 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2026-12-29': [
+    { kind:'lecture', title:'개항기 1~4교시 수강 및 판서 복습', min:45 },
+    { kind:'self',    title:'개항기 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2026-12-30': [
+    { kind:'lecture', title:'개항기 5~7교시 수강 및 판서 복습', min:23 },
+    { kind:'self',    title:'개항기 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2026-12-31': [
+    { kind:'lecture', title:'일제 강점기 1~2교시 수강 및 판서 복습', min:41 },
+    { kind:'self',    title:'일제 강점기 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2027-01-01': [
+    { kind:'lecture', title:'일제 강점기 3교시 수강 및 판서 복습', min:14 },
+    { kind:'self',    title:'일제 강점기 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2027-01-02': [
+    { kind:'lecture', title:'현대사 1교시 수강 및 판서 복습', min:25 },
+    { kind:'self',    title:'현대사 기출 10문제 풀이 및 오답 표시', min:15 }
+  ],
+  '2027-01-03': [
+    { kind:'lecture', title:'현대사 2~3교시 수강 및 판서 복습', min:25 },
+    { kind:'self',    title:'현대사 기출 10문제 풀이 및 오답 표시', min:15 }
+  ]
+};
+var SEED_SUBJECT = '한국사';
+/* v1.1.0(12-20) 시드로 넣은 옛 레코드 — 새 계획(v2)으로 교체한다 */
+function isOldSeedId(id){
+  var s = String(id || '');
+  return s.indexOf('seed_dl_') === 0 || s.indexOf('seed_ms_') === 0 || s.indexOf('seed_t_') === 0;
+}
+/* 아직 v2가 적용되지 않았을 때만 1회 — 이미 `seedV2At` 이 있으면 아무것도 하지 않는다 */
+function applySeedV2(){
+  if(state.seedV2At) return false;
   var now = Date.now();
-  /* 시험 목표 — 비어 있으면 넣고, 다른 목표가 이미 있으면 `한능검 3급`이 없을 때만 더한다 (최대 3개) */
+  /* 1) 시험 목표 — seed_goal_hanneung3(또는 이름에 한능검 3급)이 있으면 이름·날짜를 새 계획으로 업데이트 */
   var goals = state.goals || (state.goals = []);
-  var hasH = goals.some(function(g){ return g && String(g.name || '').indexOf('한능검 3급') >= 0; });
-  if(!hasH && goals.length < 3){
+  var g = null;
+  goals.forEach(function(x){ if(!g && x && x.id === SEED_GOAL.id) g = x; });
+  if(!g) goals.forEach(function(x){ if(!g && x && String(x.name || '').indexOf('한능검 3급') >= 0) g = x; });
+  if(g){
+    g.name = SEED_GOAL.name;
+    g.date = SEED_GOAL.date;
+    g.updatedAt = now;
+    state.goalsUpdatedAt = now;
+  }else if(goals.length < 3){
     goals.push({ id:SEED_GOAL.id, name:SEED_GOAL.name, date:SEED_GOAL.date, updatedAt:now });
     state.goalsUpdatedAt = now;
   }
-  /* 핵심 마감일 5건 + 이미 끝낸 2건 */
-  if(!state.deadlines.length){
-    state.deadlines = SEED_DEADLINES.map(function(d){
-      return { id:d.id, title:d.title, date:d.date, done:!!d.done, updatedAt:now };
+  /* 2) 핵심 마감일 — 옛 시드(seed_dl_*)만 빼고 새 계획으로 교체, 사용자가 넣은 것은 보존 */
+  state.deadlines = (state.deadlines || []).filter(function(d){ return d && !isOldSeedId(d.id); });
+  SEED_DEADLINES.forEach(function(d){
+    state.deadlines.push({ id:d.id, title:d.title, date:d.date, done:!!d.done, updatedAt:now });
+  });
+  state.deadlinesUpdatedAt = now;
+  /* 3) 단계별 학습 체크리스트 — 옛 시드(seed_ms_*)만 빼고 새 계획으로 교체 */
+  state.milestones = (state.milestones || []).filter(function(m){ return m && !isOldSeedId(m.id); });
+  SEED_MILESTONES.forEach(function(p, i){
+    state.milestones.push({ id:'seedv2_ms_' + (i + 1), period:p[0], title:p[1], done:false, order:i + 1, updatedAt:now });
+  });
+  state.milestonesUpdatedAt = now;
+  /* 4) 할 일 — 옛 시드(seed_t_20261220_*)는 지우고(삭제 표시를 남겨 다른 기기·시트에서도 되살아나지 않게),
+        12/25~1/3 날짜에는 아직 없는 항목만 새 계획으로 채운다 (사용자가 직접 넣은 할 일은 그대로 둔다) */
+  Object.keys(state.days).forEach(function(k){
+    var day = state.days[k];
+    if(!day || !day.tasks) return;
+    day.del = day.del || {};
+    var keep = [], removed = false;
+    day.tasks.forEach(function(t){
+      if(t && isOldSeedId(t.id)){ day.del[t.id] = now; removed = true; }
+      else keep.push(t);
     });
-    state.deadlinesUpdatedAt = now;
-  }
-  /* 단계별 학습 체크리스트 31단계 */
-  if(!state.milestones.length){
-    state.milestones = SEED_MILESTONES.map(function(p, i){
-      return { id:'seed_ms_' + (i + 1), period:p[0], title:p[1], done:false, order:i + 1, updatedAt:now };
+    if(removed){ day.tasks = keep; day.updatedAt = now; }
+  });
+  Object.keys(SEED_DAYS).forEach(function(k){
+    var day = getDay(k, true);
+    var have = {};
+    day.tasks.forEach(function(t){ have[String(t && t.title || '').trim()] = 1; });
+    var added = false;
+    SEED_DAYS[k].forEach(function(x){
+      if(have[x.title]) return;
+      day.tasks.push({
+        id:'seedv2_t_' + k.replace(/-/g, '') + '_' + (day.tasks.length + 1),
+        subject:SEED_SUBJECT, title:x.title, min:x.min, kind:x.kind,
+        done:false, ord:taskOrd(day), updatedAt:now
+      });
+      added = true;
     });
-    state.milestonesUpdatedAt = now;
-  }
-  /* 오늘(12/20) 할 일 — 그날이 진짜 비어 있을 때만 (사용자가 적은 게 있으면 건드리지 않는다) */
-  var day = state.days[SEED_TODAY];
-  var empty = !day || ((!day.tasks || !day.tasks.length) && !String(day.memo || '').trim() && !studyOf(day));
-  if(empty){
-    day = getDay(SEED_TODAY, true);
-    day.tasks.push({ id:'seed_t_20261220_1', subject:'한국사', title:'통일 신라·발해 인강·판서 복습', min:60, done:false, ord:1000000001, updatedAt:now });
-    day.tasks.push({ id:'seed_t_20261220_2', subject:'한국사', title:'통일 신라·발해 20문제', min:20, done:false, ord:1000000002, updatedAt:now });
-    day.updatedAt = now;
-    if(state.subjects.indexOf('한국사') < 0){ state.subjects.push('한국사'); state.subjectsUpdatedAt = now; }
-  }
-  state.seedAt = now;
+    if(added) day.updatedAt = now;
+  });
+  if(state.subjects.indexOf(SEED_SUBJECT) < 0){ state.subjects.push(SEED_SUBJECT); state.subjectsUpdatedAt = now; }
+  state.seedAt = state.seedAt || now;   /* 옛 앱(v1.1.0)이 다시 옛 시드를 넣지 않도록 */
+  state.seedV2At = now;
   return true;
 }
 
@@ -1185,26 +1413,50 @@ function touch(day){ day.updatedAt = Date.now(); save(); scheduleSync(); }
 /* 그 날 완료(체크)된 항목의 `min`(분)을 모두 더한다. 최대 하루 24시간(1440분).
    · 체크리스트 옆 시간을 고치거나 체크/해제하면 그 합이 곧 순공시간이 된다.
    · 예전에 손으로 적어 둔 `day.studyMin` 은 그 날 어느 항목에도 시간이 없을 때만 그대로 보여 준다. */
-function studyOf(day){
-  if(!day) return 0;
-  var sum = 0, timed = false;
+/* 인강·자습 나눠서 합산 (v1.2.0) — `kind:'lecture'` 는 인강, 나머지(미지정 포함)는 자습 */
+function studySplitOf(day){
+  var lec = 0, self = 0, timed = false;
+  if(!day) return { lecture:0, self:0 };
   (day.tasks || []).forEach(function(t){
     var m = parseInt(t && t.min, 10) || 0;
     if(m > 0) timed = true;
-    if(t && t.done && m > 0) sum += m;
+    if(t && t.done && m > 0){
+      if(t.kind === 'lecture') lec += m; else self += m;
+    }
   });
   if(!timed){
     var legacy = parseInt(day.studyMin, 10) || 0;
-    if(legacy > 0) sum = legacy;
+    if(legacy > 0) self = legacy;
   }
-  return Math.min(24 * 60, Math.max(0, sum));
+  var cap = 24 * 60;
+  if(lec + self > cap){
+    var over = lec + self - cap;
+    var cut = Math.min(self, over); self -= cut; over -= cut;
+    if(over > 0) lec -= Math.min(lec, over);
+  }
+  return { lecture:lec, self:self };
 }
+function studyOf(day){
+  var sp = studySplitOf(day);
+  return sp.lecture + sp.self;
+}
+function kindOf(t){ return (t && t.kind === 'lecture') ? 'lecture' : 'self'; }
+function kindLabel(k){ return k === 'lecture' ? '인강' : '자습'; }
 function studyLabel(min){
   min = Math.max(0, parseInt(min, 10) || 0);
   if(!min) return '';
   var h = Math.floor(min/60), m = min % 60;
   if(!h) return m + '분';
   return h + '시간' + (m ? ' ' + m + '분' : '');
+}
+/* 인강 ○○분 · 자습 ○○분 */
+function studySplitInner(sp){
+  return '<span class="sl">인강</span> <b>' + esc(studyLabel(sp.lecture) || '0분') + '</b>'
+    + '<span class="dot">·</span>'
+    + '<span class="sl">자습</span> <b>' + esc(studyLabel(sp.self) || '0분') + '</b>';
+}
+function studySplitHTML(day, id){
+  return '<div class="study-split num"' + (id ? ' id="' + id + '"' : '') + '>' + studySplitInner(studySplitOf(day)) + '</div>';
 }
 /* 읽기 전용 표시 : 큰 숫자 + 단위 (0분 · 20분 · 1시간 · 1시간 20분) */
 function studyBigInner(min){
@@ -1214,9 +1466,10 @@ function studyBigInner(min){
   return '<span class="sn">' + h + '</span><span class="su">시간</span>'
     + (m ? ' <span class="sn sx">' + m + '</span><span class="su">분</span>' : '');
 }
-function studyReadHTML(min, id){
+function studyReadHTML(day, id, splitId){
   return '<div class="study-wrap">'
-    + '<div class="study-big num"' + (id ? ' id="' + id + '"' : '') + '>' + studyBigInner(min) + '</div>'
+    + '<div class="study-big num"' + (id ? ' id="' + id + '"' : '') + '>' + studyBigInner(studyOf(day)) + '</div>'
+    + studySplitHTML(day, splitId)
     + '</div>';
 }
 
@@ -1399,11 +1652,16 @@ function weekStatInner(k){
   return '<span class="ct">' + p.done + ' / ' + p.total + '</span>'
     + '<span class="tm' + (min ? '' : ' zero') + '">' + (min ? esc(studyLabel(min)) : '0분') + '</span>';
 }
+/* 할 일 구분 칩 — 누르면 인강 ↔ 자습 전환 (v1.2.0) */
+function kindChipHTML(t, dateKey){
+  var k = kindOf(t);
+  return '<span class="kc ' + k + '" data-act="kind-toggle" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" role="button" aria-label="' + esc(t.title) + ' 구분: ' + kindLabel(k) + '" title="누르면 인강/자습 전환">' + kindLabel(k) + '</span>';
+}
 function weekTaskRowHTML(t, k){
   var on = !!t.done;
   return '<li class="dt' + (on ? ' done' : '') + '" data-id="' + esc(t.id) + '">'
     + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" data-act="w-toggle" data-date="' + k + '" data-id="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 완료 표시">' + CHK + '</button>'
-    + '<button class="dt-b" data-act="edit" data-date="' + k + '" data-id="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 수정"><span class="dt-t">' + esc(t.title) + '</span></button>'
+    + '<button class="dt-b" data-act="edit" data-date="' + k + '" data-id="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 수정">' + kindChipHTML(t, k) + '<span class="dt-t">' + esc(t.title) + '</span></button>'
     + '<span class="dt-m num">' + (t.min ? esc(t.min) + '분' : '') + '</span>'
     + '<button class="dt-x" data-act="w-del" data-date="' + k + '" data-id="' + esc(t.id) + '" aria-label="항목 지우기" title="지우기">'
     +   '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
@@ -1493,13 +1751,14 @@ function nearestDeadline(){
 function weekSummaryInner(){
   var start = parseKey(weekAnchor) || mondayOf(new Date());
   var end = addDays(start, 6);
-  var total = 0, done = 0, study = 0, plan = 0;
+  var total = 0, done = 0, study = 0, plan = 0, lec = 0, self = 0;
   for(var i = 0; i < 7; i++){
     var day = state.days[keyOf(addDays(start, i))];
     if(!day) continue;
     var p = progressOf(day);
     total += p.total; done += p.done;
     study += studyOf(day);
+    var sp = studySplitOf(day); lec += sp.lecture; self += sp.self;
     (day.tasks || []).forEach(function(t){ var m = parseInt(t && t.min, 10) || 0; if(m > 0) plan += m; });
   }
   var pct = total ? Math.round(done / total * 100) : 0;
@@ -1519,6 +1778,7 @@ function weekSummaryInner(){
     +   '<div class="ws-bar"><i style="width:' + pct + '%"></i></div></div>'
     + '<div class="ws-b"><div class="ws-lbl">총 순공시간</div>'
     +   '<div class="ws-st num">' + weekStudyInner(study) + '</div>'
+    +   '<div class="ws-split num"><b class="lc">인강 ' + esc(studyLabel(lec) || '0분') + '</b><em>·</em><b class="sf">자습 ' + esc(studyLabel(self) || '0분') + '</b></div>'
     +   '<div class="ws-sub num">계획 ' + esc(studyLabel(plan) || '0분') + '</div></div>'
     + '<div class="ws-b"><div class="ws-lbl">가까운 중간 목표</div>' + goalHtml + '</div>';
 }
@@ -1553,7 +1813,7 @@ function weekQuickCommit(k, focusNext){
     return false;
   }
   var day = getDay(k, true);
-  var task = { id:uid(), subject:v.subj, title:v.title, min:v.min, done:false, ord:taskOrd(day), updatedAt:Date.now() };
+  var task = { id:uid(), subject:v.subj, title:v.title, min:v.min, kind:v.kind || 'self', done:false, ord:taskOrd(day), updatedAt:Date.now() };
   day.tasks.push(task);
   if(v.subj && state.subjects.indexOf(v.subj) < 0){
     state.subjects.push(v.subj);
@@ -1618,7 +1878,7 @@ function taskRowHTML(t, dateKey){
     + '<span class="drag-h" title="끌어서 순서 바꾸기" aria-hidden="true">⋮⋮</span>'
     + '<button class="chk' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"'
     + ' data-act="toggle" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="완료 표시">' + CHK + '</button>'
-    + '<button class="tbtn" data-act="edit" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="수정"><span class="t">' + esc(t.title) + '</span></button>'
+    + '<button class="tbtn" data-act="edit" data-date="' + dateKey + '" data-id="' + esc(t.id) + '" aria-label="수정">' + kindChipHTML(t, dateKey) + '<span class="t">' + esc(t.title) + '</span></button>'
     + '<span class="task-min">'
     +   '<input class="min-in num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" spellcheck="false" enterkeyhint="done"'
     +     ' data-date="' + dateKey + '" data-id="' + esc(t.id) + '" value="' + (t.min ? esc(t.min) : '') + '" placeholder="0"'
@@ -1680,7 +1940,9 @@ function quickAddHTML(day, pre){
    · `전근대사 / 기출 20문제 풀기 / 50분` → 과목·내용·50
    · `/복습 1회독/` · `한국사 / 단원 정리 /` → 내용만/과목·내용, 시간 없음
    · `인강 복습` (슬래시 없음) → 과목 없음, 내용 그대로
-   · 마지막 조각이 시간처럼 보이지 않으면(예: `한국사/1단원/요약`) 내용의 일부로 남긴다. */
+   · 마지막 조각이 시간처럼 보이지 않으면(예: `한국사/1단원/요약`) 내용의 일부로 남긴다.
+   · v1.2.0 : 맨 앞의 `인강`/`자습` 또는 `/인강` · `/자습` 조각은 구분(kind)으로 빼고 나머지를 같은 규칙으로 읽는다.
+     예) `한국사 / 조선 전기 1교시 / 23분 /인강` · `인강 조선 전기 1교시 23분` → lecture */
 function parseQuickMin(s){
   s = String(s == null ? '' : s).trim();
   if(!s) return '';
@@ -1697,17 +1959,27 @@ function parseQuickMin(s){
 }
 function parseQuickInput(raw){
   var str = String(raw == null ? '' : raw).trim();
-  if(!str) return { subj:'', title:'', min:'' };
-  var parts = str.split('/');
+  if(!str) return { subj:'', title:'', min:'', kind:'self' };
+  var kind = 'self';
+  var lead = /^\[?(인강|자습)\]?(?=\s|\/|$)\s*(?:\/\s*)?/.exec(str);
+  if(lead){ kind = lead[1] === '인강' ? 'lecture' : 'self'; str = str.slice(lead[0].length).trim(); }
+  var parts = str.split('/').map(function(x){ return x.trim(); }).filter(function(x, i, arr){
+    /* `/인강` · `/자습` 조각은 구분으로 빼고, 빈 조각은 자리(과목 없음)를 지키기 위해 첫·끝만 남긴다 */
+    if(x === '인강'){ kind = 'lecture'; return false; }
+    if(x === '자습'){ kind = 'self'; return false; }
+    if(x === '' && i > 0 && i < arr.length - 1) return false;
+    return true;
+  });
+  if(!parts.length) return { subj:'', title:'', min:'', kind:kind };
   var subj = '', title = '', min = '';
   if(parts.length === 1){
-    title = str;
+    title = parts[0];
   }else if(parts.length === 2){
-    subj = parts[0].trim();
-    title = parts[1].trim();
+    subj = parts[0];
+    title = parts[1];
   }else{
-    subj = parts[0].trim();
-    var last = parts[parts.length - 1].trim();
+    subj = parts[0];
+    var last = parts[parts.length - 1];
     var mv = parseQuickMin(last);
     if(mv === null){
       title = parts.slice(1).join('/').trim();
@@ -1716,7 +1988,7 @@ function parseQuickInput(raw){
       min = mv;
     }
   }
-  return { subj: subj.slice(0, 24), title: title.slice(0, 80), min: min };
+  return { subj: subj.slice(0, 24), title: title.slice(0, 80), min: min, kind: kind };
 }
 
 /* 오늘 화면 오른쪽에 뜨는 강의 바로가기 버튼 (등록한 순서 그대로) */
@@ -1738,12 +2010,56 @@ function linkButtonsHTML(){
     + '</div>';
 }
 
+/* ── 밀린 학습 — 오늘 이전 최근 14일 중 체크하지 않은 할 일 (v1.2.0) ── */
+function overdueTasks(tk){
+  var out = [];
+  var fromKey = keyOf(addDays(parseKey(tk), -14));
+  Object.keys(state.days || {}).forEach(function(k){
+    if(k < fromKey || k >= tk) return;
+    var day = state.days[k];
+    if(!day) return;
+    (day.tasks || []).forEach(function(t){ if(t && !t.done) out.push({ date:k, task:t }); });
+  });
+  out.sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return ts(a.task.ord) - ts(b.task.ord);
+  });
+  return out;
+}
+/* 밀린 미완료 할 일을 오늘 날짜로 옮긴다 — 단계별 마감일은 그대로 두고 할 일만 옮긴다 */
+function moveOverdue(){
+  var tk = todayKey();
+  var list = overdueTasks(tk);
+  if(!list.length) return;
+  var now = Date.now();
+  var today = getDay(tk, true);
+  list.forEach(function(it){
+    var d = state.days[it.date];
+    if(!d || !d.tasks) return;
+    var idx = -1;
+    d.tasks.forEach(function(t, j){ if(t.id === it.task.id) idx = j; });
+    if(idx < 0) return;
+    d.tasks.splice(idx, 1);
+    d.del = d.del || {};
+    d.del[it.task.id] = now;   /* 옛 날짜·시트에서 되살아나지 않게 삭제 표시를 남긴다 */
+    d.updatedAt = now;
+    it.task.ord = taskOrd(today);
+    it.task.updatedAt = now;
+    today.tasks.push(it.task);
+  });
+  curDate = tk; view = 'today';
+  touch(today);
+  render();
+  toast('밀린 학습 ' + list.length + '건을 오늘로 옮겼어요');
+}
+
 function todayHTML(){
   var day = getDay(curDate, false) || { date:curDate, tasks:[], memo:'', memoUpdatedAt:0, studyMin:0, studyUpdatedAt:0, del:{}, updatedAt:0 };
   var gs = grouped(day);
   var p = progressOf(day);
   var isToday = curDate === todayKey();
   var d = parseKey(curDate);
+  var od = isToday ? overdueTasks(curDate) : [];
 
   var list = '';
   if(!day.tasks.length){
@@ -1773,12 +2089,14 @@ function todayHTML(){
   + '<div class="bodyt">'
   +   '<section class="col-list scroll">'
   +     '<div class="sec-head"><h2>오늘 공부할 목록</h2></div>'
+  +     (od.length ? '<div class="od-bar"><span>지난 날 미완료 <b class="num">' + od.length + '</b>건</span>'
+  +       '<button class="od-btn" data-act="move-overdue">밀린 학습 ' + od.length + '건 오늘로 옮기기</button></div>' : '')
   +     list
   +     quickAddHTML(day)
   +   '</section>'
   +   '<aside class="col-side">'
   +     '<div class="side-h">순공시간</div>'
-  +     studyReadHTML(studyOf(day), 'studyBig')
+  +     studyReadHTML(day, 'studyBig', 'studySplit')
   +     '<div class="prog-blk">'
   +       '<div class="side-h">오늘 진행률</div>'
   +       '<div class="prow"><span class="pnum num" id="pDone">' + p.done + '</span><span class="pden num">/ ' + p.total + '</span>'
@@ -1825,6 +2143,7 @@ function refreshToday(){
   var den = m.querySelector('.pden'); if(den) den.textContent = '/ ' + p.total;
   /* 순공시간 = 체크한 항목의 시간 자동 합산 — 체크/해제 즉시 갱신 */
   var sb = document.getElementById('studyBig'); if(sb) sb.innerHTML = studyBigInner(studyOf(day));
+  var ss = document.getElementById('studySplit'); if(ss) ss.innerHTML = studySplitInner(studySplitOf(day));
 }
 
 /* ── 바로 입력칸 : 적으면 알아서 들어가고, 빈 칸만 건드리면 저장하지 않는다 ──
@@ -1853,7 +2172,7 @@ function qaCommit(focusNext, pre){
   qaBusy = true;
   var day = getDay(dk, true);
   day.tasks.push({
-    id: uid(), subject: v.subj, title: v.title, min: v.min,
+    id: uid(), subject: v.subj, title: v.title, min: v.min, kind: v.kind || 'self',
     done: false, ord: taskOrd(day), updatedAt: Date.now()
   });
   if(v.subj && state.subjects.indexOf(v.subj) < 0){
@@ -2052,12 +2371,149 @@ function msRowHTML(m){
     + '<button class="row-b del" data-act="ms-del" data-id="' + esc(m.id) + '" aria-label="' + esc(m.title) + ' 삭제" title="지우기">' + XICON + '</button>'
     + '</li>';
 }
+/* ══════════════════════════════════════════════
+   📊 전체 진척률 · 📝 기출 풀이 · 누적 오답 (v1.2.0)
+   ══════════════════════════════════════════════ */
+function overallStats(){
+  var dl = state.deadlines || [], ms = state.milestones || [];
+  var dDone = 0, mDone = 0, tDone = 0, tTotal = 0;
+  dl.forEach(function(d){ if(d && d.done) dDone++; });
+  ms.forEach(function(m){ if(m && m.done) mDone++; });
+  Object.keys(state.days || {}).forEach(function(k){
+    var day = state.days[k];
+    if(!day) return;
+    (day.tasks || []).forEach(function(t){ tTotal++; if(t && t.done) tDone++; });
+  });
+  var all = dl.length + ms.length + tTotal;
+  var doneAll = dDone + mDone + tDone;
+  function cell(done, total){ return { done:done, total:total, pct: total ? Math.round(done / total * 100) : 0 }; }
+  return { dl:cell(dDone, dl.length), ms:cell(mDone, ms.length), task:cell(tDone, tTotal), pct: all ? Math.round(doneAll / all * 100) : 0 };
+}
+function ovCellHTML(label, x){
+  return '<div class="ov-c"><div class="ov-l">' + label + '</div>'
+    + '<div class="ov-v num"><b>' + x.pct + '%</b><span>' + x.done + ' / ' + x.total + '</span></div>'
+    + '<div class="ov-bar"><i style="width:' + x.pct + '%"></i></div></div>';
+}
+function overallHTML(){
+  var s = overallStats();
+  return '<section class="ov" aria-label="전체 진척률">'
+    + '<div class="ov-h"><span class="ov-t">📊 전체 진척률</span><span class="ov-all num"><b>' + s.pct + '%</b>완료</span></div>'
+    + '<div class="ov-g">' + ovCellHTML('중간 목표', s.dl) + ovCellHTML('단계별 학습', s.ms) + ovCellHTML('전체 할 일', s.task) + '</div>'
+    + '</section>';
+}
+
+var quizFilter = 'all';   // all | todo(미복습 오답만)
+function quizSorted(){
+  return (state.quizLogs || []).slice().sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return ts(b.updatedAt) - ts(a.updatedAt);
+  });
+}
+function quizFiltered(){
+  var list = quizSorted();
+  if(quizFilter !== 'todo') return list;
+  return list.filter(function(q){ return !q.reviewDone && q.correct < q.total; });
+}
+function qzPct(q){ return q.total ? Math.round(q.correct / q.total * 100) : 0; }
+function quizSummary(){
+  var logs = state.quizLogs || [];
+  var c = 0, t = 0, un = 0, unSets = 0;
+  logs.forEach(function(q){
+    c += q.correct; t += q.total;
+    if(!q.reviewDone && q.correct < q.total){ un += q.total - q.correct; unSets++; }
+  });
+  return { avg: t ? Math.round(c / t * 100) : null, correct:c, total:t, un:un, unSets:unSets, n:logs.length };
+}
+function quizSummaryHTML(){
+  var s = quizSummary();
+  return '<div class="qz-stat"><span class="qz-l">평균 정답률</span>'
+    + '<span class="qz-v num">' + (s.avg == null ? '—' : (s.avg + '%<em>목표 75~80점</em>')) + '</span>'
+    + '<span class="qz-s num">' + (s.total ? ('전체 ' + s.correct + ' / ' + s.total + '문항') : '아직 기록 없음') + '</span></div>'
+    + '<div class="qz-stat"><span class="qz-l">미복습 누적 오답</span>'
+    + '<span class="qz-v num">' + s.un + '<span>문항</span></span>'
+    + '<span class="qz-s num">' + (s.un ? (s.unSets + '세트 남음') : '복습할 오답 없음') + '</span></div>';
+}
+function quizListHTML(){
+  var list = quizFiltered();
+  if(!list.length){
+    return '<div class="qz-empty">' + (quizFilter === 'todo' ? '미복습 오답이 없어요.' : '아직 기출 풀이 기록이 없어요.') + '</div>';
+  }
+  return '<ul class="qz-list">' + list.map(function(q){
+    var wrongN = q.total - q.correct;
+    var rv = wrongN > 0
+      ? '<button class="qz-rv' + (q.reviewDone ? ' on' : '') + '" data-act="qz-review" data-id="' + esc(q.id) + '" aria-pressed="' + (q.reviewDone ? 'true' : 'false') + '">' + (q.reviewDone ? '복습 완료' : '복습 전') + '</button>'
+      : '<span class="qz-rv none">만점</span>';
+    return '<li class="qz-row' + (q.reviewDone ? ' on' : '') + '" data-id="' + esc(q.id) + '">'
+      + '<span class="qz-dt num">' + mdText(q.date) + '</span>'
+      + '<div class="qz-tx"><div class="qz-nm"><span>' + esc(q.name) + '</span><span class="qz-sc num">' + q.correct + ' / ' + q.total + ' · ' + qzPct(q) + '%</span></div>'
+      +   (q.wrong ? '<div class="qz-wm">' + esc(q.wrong) + '</div>' : '') + '</div>'
+      + rv
+      + '<button class="qz-x" data-act="qz-del" data-id="' + esc(q.id) + '" aria-label="' + esc(q.name) + ' 지우기" title="지우기">' + XICON + '</button>'
+      + '</li>';
+  }).join('') + '</ul>';
+}
+function refreshQuiz(){
+  var s = document.getElementById('qzSummary'); if(s) s.innerHTML = quizSummaryHTML();
+  var l = document.getElementById('qzListWrap'); if(l) l.innerHTML = quizListHTML();
+  var c = document.getElementById('qzCnt'); if(c) c.textContent = quizFiltered().length + '회';
+  Array.prototype.forEach.call(document.querySelectorAll('.qz-chip'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-f') === quizFilter);
+  });
+}
+function quizSectionHTML(){
+  return '<section class="qz-sec" aria-label="기출 풀이 · 누적 오답">'
+    + '<div class="sec-head"><h2>📝 기출 풀이 · 누적 오답</h2></div>'
+    + '<p class="qz-ref">참고 · 선사 시대 · 여러 나라의 성장 · 삼국 시대 기출 각 20문제는 이미 풀었어요 (12/24)</p>'
+    + '<div class="qz-sum" id="qzSummary">' + quizSummaryHTML() + '</div>'
+    + '<div class="qz-form">'
+    +   '<div class="qz-r1">'
+    +     '<input type="date" class="qz-date" id="qzDate" aria-label="풀이 날짜" value="' + todayKey() + '">'
+    +     '<input type="text" class="qz-name" id="qzName" maxlength="40" placeholder="회차 / 시대명 (예: 고려 기출)" autocomplete="off">'
+    +     '<span class="qz-num"><input type="text" id="qzRight" inputmode="numeric" maxlength="3" placeholder="맞힌" aria-label="맞힌 문항" autocomplete="off"><i>/</i><input type="text" id="qzTotal" inputmode="numeric" maxlength="3" placeholder="전체" aria-label="전체 문항" autocomplete="off"><em id="qzPct">0%</em></span>'
+    +     '<button class="btn ghost" data-act="qz-add">추가</button>'
+    +   '</div>'
+    +   '<input type="text" class="qz-wrong" id="qzWrong" maxlength="200" placeholder="틀린 문항 · 오답 메모 (선택)" autocomplete="off">'
+    + '</div>'
+    + '<div class="qz-bar"><div class="qz-chips">'
+    +   '<button class="qz-chip' + (quizFilter === 'all' ? ' on' : '') + '" data-act="qz-filter" data-f="all">전체</button>'
+    +   '<button class="qz-chip' + (quizFilter === 'todo' ? ' on' : '') + '" data-act="qz-filter" data-f="todo">미복습 오답만</button>'
+    + '</div><span class="qz-cnt num" id="qzCnt">' + quizFiltered().length + '회</span></div>'
+    + '<div id="qzListWrap">' + quizListHTML() + '</div>'
+    + '</section>';
+}
+function qzAdd(){
+  var dEl = document.getElementById('qzDate'), nEl = document.getElementById('qzName');
+  var rEl = document.getElementById('qzRight'), tEl = document.getElementById('qzTotal'), wEl = document.getElementById('qzWrong');
+  if(!nEl) return;
+  var name = String(nEl.value || '').trim().slice(0,40);
+  var date = dEl ? String(dEl.value || '').slice(0,10) : '';
+  if(!parseKey(date)) date = todayKey();
+  var total = parseInt(String((tEl && tEl.value) || '').replace(/[^0-9]/g, ''), 10);
+  var right = parseInt(String((rEl && rEl.value) || '').replace(/[^0-9]/g, ''), 10);
+  if(!name){ toast('회차나 시대명을 넣어 주세요'); try{ nEl.focus(); }catch(e){} return; }
+  if(!(total >= 1)){ toast('전체 문항 수를 넣어 주세요'); if(tEl){ try{ tEl.focus(); }catch(e){} } return; }
+  if(total > 200) total = 200;
+  if(!(right >= 0)){ toast('맞힌 문항 수를 넣어 주세요'); if(rEl){ try{ rEl.focus(); }catch(e){} } return; }
+  if(right > total){ toast('맞힌 문항은 전체보다 클 수 없어요'); if(rEl){ try{ rEl.focus(); }catch(e){} } return; }
+  state.quizLogs.push({ id:uid(), date:date, name:name, correct:right, total:total,
+    wrong:String((wEl && wEl.value) || '').trim().slice(0,400),
+    reviewDone: right >= total, updatedAt: Date.now() });
+  state.quizLogsUpdatedAt = Date.now();
+  save(); scheduleSync();
+  nEl.value = ''; if(rEl) rEl.value = ''; if(tEl) tEl.value = ''; if(wEl) wEl.value = '';
+  var pc = document.getElementById('qzPct'); if(pc) pc.textContent = '0%';
+  refreshQuiz();
+  toast('기출 풀이를 기록했어요');
+  try{ nEl.focus(); }catch(e){}
+}
+
 function goalsPageHTML(){
   var act = deadlinesSorted(false), done = deadlinesSorted(true);
   var ms = milestonesSorted();
   return ''
   + '<div class="top"><div><h1 class="title">중간 목표</h1></div></div>'
   + '<div class="hr"></div>'
+  + overallHTML()
   + '<div class="gw">'
   +   '<section class="gcol">'
   +     '<div class="sec-head"><h2>핵심 마감일</h2><span class="sec-cnt">진행 중 <b class="num">' + act.length + '</b></span></div>'
@@ -2087,7 +2543,8 @@ function goalsPageHTML(){
           ? '<ul class="ck-list">' + ms.map(msRowHTML).join('') + '</ul>'
           : '<div class="dl-empty-row">아직 학습 단계가 없어요. 예: 12/20 / 통일 신라 복습</div>')
   +   '</section>'
-  + '</div>';
+  + '</div>'
+  + quizSectionHTML();
 }
 /* 오늘 화면 상단처럼 날짜를 골랐으면 달력 칸에 날짜를 보여 주고, 비어 있으면 `마감일` */
 function syncDlDateF(){
@@ -2197,7 +2654,7 @@ function goalRowsHTML(){
     var g = state.goals[i];
     var draft = !g;
     html += '<div class="grow' + (i === 0 ? ' grow-first' : '') + '" data-row="' + i + '">'
-      + '<label class="fld fld-nm"><span>시험 이름</span><input id="gName' + i + '" type="text" maxlength="24" placeholder="' + (i === 0 ? '예: 한국사능력검정시험' : '예: 1차') + '" value="' + esc(draft ? '' : g.name) + '" autocomplete="off"></label>'
+      + '<label class="fld fld-nm"><span>시험 이름</span><input id="gName' + i + '" type="text" maxlength="40" placeholder="' + (i === 0 ? '예: 한국사능력검정시험' : '예: 1차') + '" value="' + esc(draft ? '' : g.name) + '" autocomplete="off"></label>'
       + '<label class="fld fld-dt"><span>시험 날짜</span><input id="gDate' + i + '" type="date" value="' + esc(draft ? '' : g.date) + '"></label>'
       + '<span class="gprev" id="gPrev' + i + '">' + (draft ? '<span class="ph">날짜를 넣으면 D-day</span>' : goalPrevHTML(g)) + '</span>'
       + '<button class="gdel" data-act="goal-del" data-i="' + i + '" aria-label="' + (i + 1) + '번째 시험 목표 지우기">✕</button>'
@@ -2315,7 +2772,7 @@ function settingsHTML(){
   +       '<button class="btn ghost" data-act="syncnow">지금 동기화</button>'
   +       '<span class="sync-state" id="syncState">' + syncStateHTML() + '</span>'
   +     '</div>'
-  +     '<p class="set-note">시트에는 날짜별 공부 목록·메모·시험 목표·과목·강의 바로가기·핵심 마감일·단계별 학습 체크리스트만 올라가요. 그 시트는 내 구글 드라이브에 있고, URL과 비밀번호를 아는 사람만 열 수 있어요.</p>'
+  +     '<p class="set-note">시트에는 날짜별 공부 목록·메모·시험 목표·과목·강의 바로가기·핵심 마감일·단계별 학습 체크리스트·기출 풀이·누적 오답만 올라가요. 그 시트는 내 구글 드라이브에 있고, URL과 비밀번호를 아는 사람만 열 수 있어요.</p>'
   +   '</section>'
 
   +   '<section class="set-sec">'
@@ -2330,7 +2787,7 @@ function settingsHTML(){
 
   +   '<section class="set-sec">'
   +     '<h2>보관본 <span class="tag">HTML</span></h2>'
-  +     '<p class="set-desc keep">지금까지의 공부 기록을 한 개의 <b>.html</b> 파일로 묶어요. 인터넷 없이 열리고 인쇄도 돼요. 시험 목표와 D-day, 총 순공시간, 날짜별 공부 목록과 메모가 그대로 담겨요.</p>'
+  +     '<p class="set-desc keep">지금까지의 공부 기록을 한 개의 <b>.html</b> 파일로 묶어요. 인터넷 없이 열리고 인쇄도 돼요. 시험 목표와 D-day, 총 순공시간(인강·자습 구분), 날짜별 공부 목록과 메모, 기출 풀이·누적 오답이 그대로 담겨요.</p>'
   +     '<div class="btn-row">'
   +       '<button class="btn ghost" data-act="archive">📦 HTML 보관본 내보내기</button>'
   +     '</div>'
@@ -2408,6 +2865,8 @@ function refreshModalTasks(){
   if(qa) qa.classList.toggle('q0', !day.tasks.length);
   var sb = document.getElementById('mdStudyBig');
   if(sb) sb.innerHTML = studyBigInner(studyOf(day));
+  var msp = document.getElementById('mdStudySplit');
+  if(msp) msp.innerHTML = studySplitInner(studySplitOf(day));
 }
 function drawModal(){
   var layers = document.getElementById('layers');
@@ -2426,7 +2885,7 @@ function drawModal(){
     + '<div class="md-rule"></div>'
     + '<div class="md-body scroll">'
     +   '<div class="md-study"><div class="md-lbl"><span>순공시간</span></div>'
-    +     studyReadHTML(studyOf(day), 'mdStudyBig') + '</div>'
+    +     studyReadHTML(day, 'mdStudyBig', 'mdStudySplit') + '</div>'
     +   modalMsHTML()
     +   '<div class="md-lbl" style="margin-top:4px"><span>그날의 공부</span><span class="cnt num">' + p.done + ' / ' + p.total + '</span></div>'
     +   '<div class="md-tasks">' + rows + '</div>'
@@ -2713,7 +3172,10 @@ function pushLocal(){
         deadlinesUpdatedAt: ts(state.deadlinesUpdatedAt),
         milestones: state.milestones,
         milestonesUpdatedAt: ts(state.milestonesUpdatedAt),
-        seedAt: ts(state.seedAt)
+        quizLogs: state.quizLogs,
+        quizLogsUpdatedAt: ts(state.quizLogsUpdatedAt),
+        seedAt: ts(state.seedAt),
+        seedV2At: ts(state.seedV2At)
       }
     });
   }catch(e){ return Promise.resolve(false); }
@@ -2813,19 +3275,30 @@ function mergeRemote(res){
     state.milestonesUpdatedAt = ts(s.milestonesUpdatedAt);
     changed++;
   }
+  /* 기출 풀이 · 누적 오답 — 목록 전체를 한 덩어리로, 목록이 바뀐 시점(quizLogsUpdatedAt)이 더 새로운 쪽을 쓴다 */
+  if(Array.isArray(s.quizLogs) && ts(s.quizLogsUpdatedAt) > ts(state.quizLogsUpdatedAt)){
+    state.quizLogs = normQuizLogs(s.quizLogs);
+    state.quizLogsUpdatedAt = ts(s.quizLogsUpdatedAt);
+    changed++;
+  }
   /* 처음 1회 채우기 표시 — 다른 기기에서 이미 채웠으면 다시 넣지 않는다 */
   if(ts(s.seedAt) > ts(state.seedAt)){
     state.seedAt = ts(s.seedAt);
     changed++;
   }
+  /* v2 계획 채우기 표시 */
+  if(ts(s.seedV2At) > ts(state.seedV2At)){
+    state.seedV2At = ts(s.seedV2At);
+    changed++;
+  }
   return changed;
 }
-/* 시트에서 받아 합친 뒤, 아직 한 번도 채우지 않았으면(시트에도 없으면) 1회 채운다 */
+/* 시트에서 받아 합친 뒤, 아직 v2 계획을 넣지 않았으면(시트에도 없으면) 1회 채운다 */
 function applyRemote(res){
   var changed = mergeRemote(res);
   var seeded = false;
-  if(!state.seedAt && res && res.ok !== false){
-    seeded = applySeed();
+  if(!state.seedV2At && res && res.ok !== false){
+    seeded = applySeedV2();
     if(seeded) changed++;
   }
   return { changed: changed, seeded: seeded };
@@ -2966,12 +3439,30 @@ h1{margin:20px 0 0;font-size:25px;font-weight:700;letter-spacing:-.032em;line-he
 .grp li .t{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .grp li.on .t{color:var(--ink3)}
 .grp li .m{margin-left:auto;flex:none;padding-left:14px;font-size:11px;color:var(--ink3)}
+.dh .sp{font-size:11px;color:var(--ink3)}
+.grp li .kd{flex:none;font-size:9.5px;font-weight:700;line-height:1;padding:3px 4px;border-radius:3px;letter-spacing:.02em;color:var(--sage);background:rgba(111,136,120,.10)}
+.grp li .kd.lec{color:var(--slate);background:rgba(67,86,106,.08)}
+.s .sub{display:block;margin-top:3px;font-size:10.5px;color:var(--ink3)}
+.qz{margin:30px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.qz h2{margin:0;font-size:14px;font-weight:700;letter-spacing:-.012em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.qz h2 small{font-size:11px;font-weight:500;color:var(--ink3);letter-spacing:0}
+.qz ul{margin:10px 0 0;padding:0;list-style:none}
+.qz li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line2);font-size:12.5px;letter-spacing:-.01em}
+.qz li:last-child{border-bottom:0}
+.qz li .d{flex:none;width:34px;font-size:11px;color:var(--ink3)}
+.qz li .n{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.qz li.on .n{color:var(--ink3)}
+.qz li .sc{flex:none;font-size:11.5px;font-weight:700;color:var(--slate)}
+.qz li .w{flex:1 1 100%;font-size:11.5px;color:var(--ink2);word-break:keep-all;overflow-wrap:anywhere}
+.qz li .r{margin-left:auto;flex:none;font-size:10.5px;color:var(--sage)}
+.qz li .r.off{color:var(--ink3)}
+.qz .qempty{font-size:12px;color:var(--ink3);margin:10px 0 0}
 .memo{margin:11px 0 0;padding:9px 12px;border-left:2px solid var(--line);background:#FCFDFC;font-size:12px;line-height:1.85;color:var(--ink2);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .memo .mk{display:block;margin-bottom:2px;font-size:10px;letter-spacing:.05em;color:var(--ink3)}
 .empty{padding:26px 0 8px;font-size:13px;line-height:1.8;color:var(--ink3);word-break:keep-all}
 .foot{margin:34px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:10.5px;line-height:1.8;letter-spacing:.03em;color:#B3B9BE;text-align:center;word-break:keep-all}
 @media (max-width:700px){body{background:#FFF}.sheet{margin:0;padding:24px 20px 22px;box-shadow:none}.sums{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}h1{font-size:21px}.dh .pc{margin-left:0}}
-@media print{body{background:#FFF;font-size:11px;padding:0}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.toolbar,.hint{display:none!important}.mon{margin-top:18px}.mon h2{font-size:12.5px;break-after:avoid;page-break-after:avoid}.day{margin-top:10px;padding-bottom:10px;break-inside:avoid;page-break-inside:avoid}.dh{break-after:avoid;page-break-after:avoid}.grp{margin-top:8px;break-inside:avoid;page-break-inside:avoid}.grp li{font-size:11px}.memo{font-size:10.5px;break-inside:avoid;page-break-inside:avoid}.foot{margin-top:20px}}`;
+@media print{body{background:#FFF;font-size:11px;padding:0}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.toolbar,.hint{display:none!important}.mon{margin-top:18px}.mon h2{font-size:12.5px;break-after:avoid;page-break-after:avoid}.day{margin-top:10px;padding-bottom:10px;break-inside:avoid;page-break-inside:avoid}.dh{break-after:avoid;page-break-after:avoid}.grp{margin-top:8px;break-inside:avoid;page-break-inside:avoid}.grp li{font-size:11px}.memo{font-size:10.5px;break-inside:avoid;page-break-inside:avoid}.qz{break-inside:avoid;page-break-inside:avoid}.qz li{font-size:11px}.foot{margin-top:20px}}`;
 
 /* 보관본 안에서 움직이는 부분 — 과목·상태 필터, 정렬, 인쇄 (바깥 파일 없이) */
 var ARCHIVE_JS = String.raw`(function(){
@@ -3080,7 +3571,7 @@ function archiveDays(){
     tasks.forEach(function(t){ if(t.done) done++; });
     out.push({
       date: d.date, tasks: tasks, done: done, total: tasks.length,
-      study: study, memo: memo,
+      study: study, split: studySplitOf(d), memo: memo,
       groups: grouped({ date:d.date, tasks:tasks })
     });
   });
@@ -3093,14 +3584,17 @@ function archiveDayHTML(d, p){
     + '<div class="dh"><span class="d num">' + (p.getMonth() + 1) + '월 ' + p.getDate() + '일</span>'
     +   '<span class="w">' + DAYN[p.getDay()] + '요일</span>'
     +   (d.study ? '<span class="st num">순공 ' + minText(d.study) + '</span>' : '')
+    +   (d.study ? '<span class="sp num">인강 ' + minText(d.split.lecture) + ' · 자습 ' + minText(d.split.self) + '</span>' : '')
     +   '<span class="pc num">' + (d.total ? (d.done + ' / ' + d.total + ' · ' + pct + '%') : '공부 목록 없음') + '</span>'
     + '</div>'
     + (d.total ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '');
   d.groups.forEach(function(g){
     h += '<div class="grp"><h3>' + esc(g.subject) + '</h3><ul>'
       + g.tasks.map(function(t){
+          var lec = t.kind === 'lecture';
           return '<li' + (t.done ? ' class="on"' : '') + ' data-done="' + (t.done ? '1' : '0') + '" data-subj="' + esc(g.subject) + '">'
             + '<span class="ck">' + (t.done ? '✓' : '□') + '</span>'
+            + '<span class="kd' + (lec ? ' lec' : '') + '">' + (lec ? '인강' : '자습') + '</span>'
             + '<span class="t">' + esc(t.title) + '</span>'
             + (t.min ? '<span class="m num">' + esc(t.min) + '분</span>' : '')
             + '</li>';
@@ -3110,11 +3604,32 @@ function archiveDayHTML(d, p){
   if(d.memo) h += '<div class="memo"><span class="mk">메모</span>' + esc(d.memo) + '</div>';
   return h + '</article>';
 }
+/* 보관본 — 기출 풀이 · 누적 오답 (v1.2.0) */
+function archiveQuizHTML(){
+  var logs = quizSorted(), s = quizSummary();
+  var h = '<section class="qz"><h2>기출 풀이 · 누적 오답 <small>'
+    + (s.n ? ('평균 정답률 ' + s.avg + '% · 미복습 오답 ' + s.un + '문항') : '기록 없음') + '</small></h2>';
+  if(!logs.length) return h + '<p class="qempty">아직 기록이 없어요.</p></section>';
+  h += '<ul>' + logs.map(function(q){
+    var wrongN = q.total - q.correct;
+    var rv = wrongN > 0 ? (q.reviewDone ? '복습 완료' : '복습 전') : '만점';
+    return '<li' + (q.reviewDone ? ' class="on"' : '') + '>'
+      + '<span class="d num">' + mdText(q.date) + '</span>'
+      + '<span class="n">' + esc(q.name) + '</span>'
+      + '<span class="sc num">' + q.correct + ' / ' + q.total + ' · ' + qzPct(q) + '%</span>'
+      + '<span class="r' + ((q.reviewDone || wrongN === 0) ? '' : ' off') + '">' + rv + '</span>'
+      + (q.wrong ? '<span class="w">' + esc(q.wrong) + '</span>' : '')
+      + '</li>';
+  }).join('') + '</ul></section>';
+  return h;
+}
 function archiveHTML(faces){
   var list = archiveDays();
   var rec = list.length, studyTotal = 0, doneTotal = 0, allTotal = 0, subs = [];
+  var lectureTotal = 0, selfTotal = 0;
   list.forEach(function(d){
     studyTotal += d.study; doneTotal += d.done; allTotal += d.total;
+    lectureTotal += d.split.lecture; selfTotal += d.split.self;
     d.groups.forEach(function(g){ if(subs.indexOf(g.subject) < 0) subs.push(g.subject); });
   });
   subs.sort(function(a, b){
@@ -3151,7 +3666,8 @@ function archiveHTML(faces){
     +   (mottoTx ? '<p class="motto"><span class="tx">' + mottoTx + '</span></p>' : '')
     +   '<div class="sums">'
     +     '<div class="s"><span class="k">기록한 날</span><span class="v num">' + rec + '<b>일</b></span></div>'
-    +     '<div class="s"><span class="k">총 순공시간</span><span class="v num">' + minText(studyTotal) + '</span></div>'
+    +     '<div class="s"><span class="k">총 순공시간</span><span class="v num">' + minText(studyTotal) + '</span>'
+    +       '<span class="sub num">인강 ' + minText(lectureTotal) + ' · 자습 ' + minText(selfTotal) + '</span></div>'
     +     '<div class="s"><span class="k">완료 / 전체 공부</span><span class="v num">' + doneTotal + '<b> / ' + allTotal + '</b></span></div>'
     +     '<div class="s"><span class="k">달성률</span><span class="v num">' + pct + '<b>%</b></span></div>'
     +   '</div>'
@@ -3192,6 +3708,7 @@ function archiveHTML(faces){
   if(!rec) daysHTML = '<p class="empty">아직 기록이 없어요. 공부를 적은 뒤에 다시 내보내면 날짜별 기록이 여기에 담겨요.</p>';
 
   html += '<main id="days">' + daysHTML + '</main>'
+    + archiveQuizHTML()
     + '<p class="foot">planA · STUDY LOG · 공부 기록 보관본 (' + keyOf(now) + ')<br>'
     + '이 파일 하나로 인터넷 없이 열리고 인쇄됩니다. 시트 주소·동기화 비밀번호는 담지 않았어요.</p>'
     + '</div>\n<script>\n' + ARCHIVE_JS + '\n<' + '/script>\n</body>\n</html>';
@@ -3252,7 +3769,8 @@ function exportJSON(){
     links:state.links, linksUpdatedAt:ts(state.linksUpdatedAt),
     deadlines:state.deadlines, deadlinesUpdatedAt:ts(state.deadlinesUpdatedAt),
     milestones:state.milestones, milestonesUpdatedAt:ts(state.milestonesUpdatedAt),
-    seedAt:ts(state.seedAt),
+    quizLogs:state.quizLogs, quizLogsUpdatedAt:ts(state.quizLogsUpdatedAt),
+    seedAt:ts(state.seedAt), seedV2At:ts(state.seedV2At),
     days:daysForSync()
   };
   try{
@@ -3281,7 +3799,8 @@ function importFile(file){
       links:payload.links, linksUpdatedAt:payload.linksUpdatedAt,
       deadlines:payload.deadlines, deadlinesUpdatedAt:payload.deadlinesUpdatedAt,
       milestones:payload.milestones, milestonesUpdatedAt:payload.milestonesUpdatedAt,
-      seedAt:payload.seedAt } });
+      quizLogs:payload.quizLogs, quizLogsUpdatedAt:payload.quizLogsUpdatedAt,
+      seedAt:payload.seedAt, seedV2At:payload.seedV2At } });
     if(r.changed){ saveNow(); renderSyncState(); render(); scheduleSync(); toast('가져왔어요'); }
     else toast('새로 더할 기록이 없어요');
   };
@@ -3309,6 +3828,49 @@ document.addEventListener('click', function(e){
   var act = el.dataset.act;
   var id = el.dataset.id;
   var dv = el.dataset.date;
+
+  /* ── v1.2.0 : 할 일 인강/자습 전환 · 밀린 학습 옮기기 · 기출 풀이 · 누적 오답 ── */
+  if(act === 'kind-toggle'){
+    e.preventDefault();
+    var kDay = getDay(dv, false);
+    if(!kDay) return;
+    var kTask = null;
+    kDay.tasks.forEach(function(x){ if(x.id === id) kTask = x; });
+    if(!kTask) return;
+    kTask.kind = (kindOf(kTask) === 'lecture') ? 'self' : 'lecture';
+    kTask.updatedAt = Date.now();
+    touch(kDay);
+    if(view === 'today'){ qaStash(); render(); }
+    else if(view === 'week'){ refreshWeekCell(dv); refreshWeekSummary(); }
+    else if(modalDate){ drawModal(); }
+    return;
+  }
+  if(act === 'move-overdue'){ moveOverdue(); return; }
+  if(act === 'qz-add'){ qzAdd(); return; }
+  if(act === 'qz-filter'){ quizFilter = (el.dataset.f === 'todo') ? 'todo' : 'all'; refreshQuiz(); return; }
+  if(act === 'qz-review'){
+    var qr = null;
+    (state.quizLogs || []).forEach(function(q){ if(q.id === id) qr = q; });
+    if(!qr) return;
+    qr.reviewDone = !qr.reviewDone;
+    qr.updatedAt = Date.now();
+    state.quizLogsUpdatedAt = Date.now();
+    save(); scheduleSync();
+    refreshQuiz();
+    toast(qr.reviewDone ? '복습 완료로 표시했어요' : '복습 전으로 되돌렸어요');
+    return;
+  }
+  if(act === 'qz-del'){
+    var qi = -1;
+    (state.quizLogs || []).forEach(function(q, i){ if(q.id === id) qi = i; });
+    if(qi < 0) return;
+    state.quizLogs.splice(qi, 1);
+    state.quizLogsUpdatedAt = Date.now();
+    save(); scheduleSync();
+    refreshQuiz();
+    toast('지웠어요');
+    return;
+  }
 
   if(act === 'prev-day'){ qaFlush(); curDate = keyOf(addDays(parseKey(curDate), -1)); view = 'today'; render(); fillMemo(); return; }
   if(act === 'next-day'){ qaFlush(); curDate = keyOf(addDays(parseKey(curDate), 1)); view = 'today'; render(); fillMemo(); return; }
@@ -3597,6 +4159,11 @@ document.addEventListener('keydown', function(e){
     if(e.isComposing || e.keyCode === 229) return;
     if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); msAdd(); return; }
   }
+  /* 기출 풀이 입력칸 — Enter 로 바로 추가 */
+  if(tg && (tg.id === 'qzName' || tg.id === 'qzRight' || tg.id === 'qzTotal' || tg.id === 'qzWrong')){
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); qzAdd(); return; }
+  }
   if(tg && (tg.id === 'edDlTitle' || tg.id === 'edDlDate')){
     if(e.isComposing || e.keyCode === 229) return;
     if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); dlSaveEdit(); return; }
@@ -3654,6 +4221,16 @@ document.addEventListener('input', function(e){
   }
   if(t.id === 'mdMemo'){ memoDraft = t.value; autoGrow(t, 260); return; }
   if(t.id === 'dlDate'){ syncDlDateF(); return; }
+  /* 기출 풀이 — 맞힌 / 전체를 적는 동안 정답률 % 바로 계산 */
+  if(t.id === 'qzRight' || t.id === 'qzTotal'){
+    var pc = document.getElementById('qzPct');
+    if(pc){
+      var rv0 = parseInt(String((document.getElementById('qzRight') || {}).value || '').replace(/[^0-9]/g, ''), 10);
+      var tv0 = parseInt(String((document.getElementById('qzTotal') || {}).value || '').replace(/[^0-9]/g, ''), 10);
+      pc.textContent = (rv0 >= 0 && tv0 > 0 && rv0 <= tv0) ? Math.round(rv0 / tv0 * 100) + '%' : '0%';
+    }
+    return;
+  }
   var gm = /^g(Name|Date)([0-9])$/.exec(t.id);
   if(gm){
     var gi = parseInt(gm[2], 10);
@@ -3665,7 +4242,7 @@ document.addEventListener('input', function(e){
       state.goals.push(g);
       if(goalDrafts > 0) goalDrafts--;
     }
-    if(gm[1] === 'Name') g.name = t.value.trim().slice(0,24);
+    if(gm[1] === 'Name') g.name = t.value.trim().slice(0,40);
     else g.date = (t.value || '').slice(0,10);
     g.updatedAt = Date.now();
     state.goalsUpdatedAt = g.updatedAt;
@@ -3823,10 +4400,12 @@ function boot(){
   restoreViewState();   // 같은 창 새로고침이면 보던 화면, 새로 연 앱이면 늘 `오늘` · 오늘 날짜
   var c = cfgGet();
   /* 한능검 3급 계획 1회 채우기 — 시트가 없는 이 기기면 바로, 시트가 있으면 먼저 받아 보고(다른 기기에서 이미 채웠는지) 나서 */
-  if(!state.seedAt && !c.url){ applySeed(); saveNow(); }
+  if(!c.url){
+    if(applySeedV2()) saveNow();   /* 첫 열기 — 한능검 새 계획(v2) 1회 채우기 */
+  }
   render();
   if(c.url){
-    // 열 때 한 번 맞춘다 (보내고 → 받아서 병합 · 처음이면 그 뒤에 1회 채우기)
+    // 열 때 한 번 맞춘다 (보내고 → 받아서 병합 · 아직 v2가 없으면 그 뒤에 1회 채우기)
     syncNow(false);
   }
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
