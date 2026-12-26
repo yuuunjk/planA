@@ -893,6 +893,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    planA · 스터디 플래너  v1.2.0
    - 이 기기(localStorage)에 먼저 저장하고, 구글 시트(Apps Script)로 여러 기기와 맞춘다.
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
+   - v1.2.0 r2 (12-26) : 한능검 수정 계획(12/26~1/6 예열 · 1/7~2/13 본격 학습) 반영 — 시드 v3(`seedV3At` 1회, 옛 v1·v2 시드 교체)
    - v1.2.0 : 한능검 새 계획(시드 v2 · `seedV2At` 1회) + 할 일 인강/자습 구분(`kind`)과 시간 분리 집계
               + 목표 탭 `📊 전체 진척률` · `📝 기출 풀이 · 누적 오답`(`quizLogs`)
               + 오늘 탭 `밀린 학습 N건 오늘로 옮기기`
@@ -1001,7 +1002,7 @@ function blankState(){
            deadlines:[], deadlinesUpdatedAt:0,
            milestones:[], milestonesUpdatedAt:0,
            quizLogs:[], quizLogsUpdatedAt:0,
-           seedAt:0, seedV2At:0, days:{} };
+           seedAt:0, seedV2At:0, seedV3At:0, days:{} };
 }
 function normGoal(g){
   if(!g || typeof g !== 'object') return null;
@@ -1198,6 +1199,7 @@ function normState(o){
   }
   st.seedAt = ts(o.seedAt);
   st.seedV2At = ts(o.seedV2At);
+  st.seedV3At = ts(o.seedV3At);
   if(o.days && typeof o.days === 'object'){
     Object.keys(o.days).forEach(function(k){
       var d = normDay(o.days[k]);
@@ -1224,92 +1226,94 @@ function save(){
 }
 
 /* ══════════════════════════════════════════════
-   한능검 3급 학습 계획 v2 — 아직 v2가 적용되지 않았을 때 한 번만 일반 데이터로 넣는다 (v1.2.0)
-   · v1.1.0에서 넣었던 옛 시드(seed_dl_* · seed_ms_* · seed_t_20261220_*)는 새 계획으로 교체한다.
-   · 사용자가 직접 추가·수정한 목표·마감일·학습 단계·할 일은 지우지 않고 그대로 둔다(시드 접두사가 아닌 것).
-   · `seedV2At` 이 한 번 찍히면 다시 넣지 않는다 — 다 지우거나 고쳐도 되살아나지 않는다.
-   · 시트가 연결돼 있으면 먼저 시트에서 받아 본 뒤에만(다른 기기에서 이미 v2를 넣었는지 확인) 넣는다.
+   한능검 3급 학습 계획 v3 — 아직 v3가 적용되지 않았을 때 한 번만 일반 데이터로 넣는다 (v1.2.0 r2 · 2026-12-26 수정 계획)
+   · 12/26~1/6 예열 기간(매일 인강 또는 고려 기출) + 1/7~2/13 본격 학습 기간(5단계)으로 바뀐 계획이다.
+   · v1.1.0(v1 시드: seed_dl_* · seed_ms_* · seed_t_*)과 v1.2.0 r1(v2 시드: seedv2_dl_* · seedv2_ms_* · seedv2_t_*)로
+     넣었던 옛 시드는 새 계획으로 교체한다.
+   · 사용자가 직접 추가·수정한 목표·중간 목표·학습 단계·할 일·기출 오답(quizLogs)은 지우지 않고 그대로 둔다(시드 접두사가 아닌 것).
+   · `seedV3At` 이 한 번 찍히면 다시 넣지 않는다 — 다 지우거나 고쳐도 되살아나지 않는다.
+   · 시트가 연결돼 있으면 먼저 시트에서 받아 본 뒤에만(다른 기기에서 이미 v3를 넣었는지 확인) 넣는다.
+   · 시트 스크립트가 아직 seedV3At 을 모르는(v1.3.0) 경우에도 같은 시드 id 가 이미 있으면 건너뛰어 중복이 생기지 않는다.
    ══════════════════════════════════════════════ */
 var SEED_GOAL = { id:'seed_goal_hanneung3', name:'한능검 3급 (제82회 · 목표 75~80점)', date:'2027-02-13' };
 var SEED_DEADLINES = [
-  { id:'seedv2_dl_done1', title:'고려 시대까지 인강 수강 완료', date:'2026-12-24', done:true },
-  { id:'seedv2_dl_done2', title:'선사·여러나라·삼국 기출 각 20문제 완료', date:'2026-12-24', done:true },
-  { id:'seedv2_dl_1', title:'7일의 기적 완강 및 시대별 기출 완료', date:'2027-01-03', done:false },
-  { id:'seedv2_dl_2', title:'시대별 기출 PDF 누적 오답 1회독', date:'2027-01-06', done:false },
-  { id:'seedv2_dl_3', title:'기출 500제 1회독 완료', date:'2027-01-28', done:false },
-  { id:'seedv2_dl_4', title:'누적 오답 복습·실전 75~80점 안정화', date:'2027-02-05', done:false },
-  { id:'seedv2_dl_5', title:'반복 오답·핵심 개념 최종 정리', date:'2027-02-12', done:false },
-  { id:'seedv2_dl_6', title:'제82회 한능검 시험 응시', date:'2027-02-13', done:false }
+  { id:'seedv3_dl_done1', title:'고려 시대까지 인강 수강 완료', date:'2026-12-24', done:true },
+  { id:'seedv3_dl_done2', title:'선사·여러나라·삼국 기출 각 20문제 완료', date:'2026-12-24', done:true },
+  { id:'seedv3_dl_1', title:'예열 기간 완료 (인강 완강)', date:'2027-01-06', done:false },
+  { id:'seedv3_dl_2', title:'잔여 인강·시대별 기출 PDF 및 오답 복습', date:'2027-01-10', done:false },
+  { id:'seedv3_dl_3', title:'최태성 기출 500제 1회독 및 오답 분석', date:'2027-01-30', done:false },
+  { id:'seedv3_dl_4', title:'누적 오답 복습 및 추가 실전 기출 풀이', date:'2027-02-05', done:false },
+  { id:'seedv3_dl_5', title:'반복 오답 및 핵심 개념 최종 정리', date:'2027-02-12', done:false },
+  { id:'seedv3_dl_6', title:'제82회 한능검 시험 응시', date:'2027-02-13', done:false }
 ];
 var SEED_MILESTONES = [
-  ['12/25', '고려 기출 20문제 · 조선 전기 1교시(23분)'],
-  ['12/26', '조선 전기 2~3교시(24분) · 기출 20문제'],
-  ['12/27', '조선 후기 1교시(24분) · 기출 10문제'],
-  ['12/28', '조선 후기 2~3교시(31분) · 기출 10문제'],
-  ['12/29', '개항기 1~4교시(45분) · 기출 10문제'],
-  ['12/30', '개항기 5~7교시(23분) · 기출 10문제'],
-  ['12/31', '일제 강점기 1~2교시(41분) · 기출 10문제'],
-  ['1/1', '일제 강점기 3교시(14분) · 기출 10문제'],
-  ['1/2', '현대사 1교시(25분) · 기출 10문제'],
-  ['1/3', '현대사 2~3교시(25분) · 기출 10문제'],
-  ['1/4~6', '시대별 기출 PDF 누적 오답 1회독'],
-  ['1/7~28', '기출 500제 1회독 완료'],
-  ['1/29~2/5', '누적 오답 복습 및 추가 실전 기출 풀이'],
-  ['2/6~12', '반복 오답 및 핵심 개념 최종 정리'],
-  ['2/13', '제82회 한능검 시험 응시']
+  ['12/26', '고려 기출 10문제'],
+  ['12/27', '고려 기출 10문제'],
+  ['12/28', '조선 전기 정치(23분)'],
+  ['12/29', '조선 전기 외교·경제·사회·문화(24분)'],
+  ['12/30', '조선 후기 정치(24분)'],
+  ['12/31', '조선 후기 경제·사회·문화(31분)'],
+  ['1/1', '개항기 1~4교시(45분)'],
+  ['1/2', '개항기 5~7교시(23분)'],
+  ['1/3', '일제 강점기 1~2교시(41분)'],
+  ['1/4', '일제 강점기 3교시(14분)'],
+  ['1/5', '현대사 1~3교시(51분)'],
+  ['1/6', '졸업식 · 휴식 및 밀린 진도 보충'],
+  ['1/7~1/10', '잔여 인강, 시대별 기출 PDF 및 오답 복습 (하루 90~120분)'],
+  ['1/11~1/30', '최태성 기출 500제 1회독 및 오답 분석 (하루 90~120분)'],
+  ['1/31~2/5', '누적 오답 복습 및 추가 실전 기출 풀이'],
+  ['2/6~2/12', '반복 오답 및 핵심 개념 최종 정리'],
+  ['2/13', '제82회 한국사능력검정시험 응시']
 ];
-/* 12/25 ~ 1/3 하루 할 일 — 인강(lecture) 과 자습(self)을 나눠 넣는다 */
+/* 12/26 ~ 1/6 예열 기간 하루 할 일 — 인강(lecture) 과 자습(self)을 나눠 넣는다 */
 var SEED_DAYS = {
-  '2026-12-25': [
-    { kind:'lecture', title:'조선 전기 1교시 수강 및 판서 복습', min:23 },
-    { kind:'self',    title:'고려 시대 기출 20문제 풀이 및 오답 표시', min:25 }
-  ],
   '2026-12-26': [
-    { kind:'lecture', title:'조선 전기 2~3교시 수강 및 판서 복습', min:24 },
-    { kind:'self',    title:'조선 전기 기출 20문제 풀이 및 오답 표시', min:25 }
+    { kind:'self',    title:'고려 기출 10문제', min:15 }
   ],
   '2026-12-27': [
-    { kind:'lecture', title:'조선 후기 1교시 수강 및 판서 복습', min:24 },
-    { kind:'self',    title:'조선 후기 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'self',    title:'고려 기출 10문제', min:15 }
   ],
   '2026-12-28': [
-    { kind:'lecture', title:'조선 후기 2~3교시 수강 및 판서 복습', min:31 },
-    { kind:'self',    title:'조선 후기 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'조선 전기 정치', min:23 }
   ],
   '2026-12-29': [
-    { kind:'lecture', title:'개항기 1~4교시 수강 및 판서 복습', min:45 },
-    { kind:'self',    title:'개항기 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'조선 전기 외교·경제·사회·문화', min:24 }
   ],
   '2026-12-30': [
-    { kind:'lecture', title:'개항기 5~7교시 수강 및 판서 복습', min:23 },
-    { kind:'self',    title:'개항기 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'조선 후기 정치', min:24 }
   ],
   '2026-12-31': [
-    { kind:'lecture', title:'일제 강점기 1~2교시 수강 및 판서 복습', min:41 },
-    { kind:'self',    title:'일제 강점기 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'조선 후기 경제·사회·문화', min:31 }
   ],
   '2027-01-01': [
-    { kind:'lecture', title:'일제 강점기 3교시 수강 및 판서 복습', min:14 },
-    { kind:'self',    title:'일제 강점기 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'개항기 1~4교시', min:45 }
   ],
   '2027-01-02': [
-    { kind:'lecture', title:'현대사 1교시 수강 및 판서 복습', min:25 },
-    { kind:'self',    title:'현대사 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'개항기 5~7교시', min:23 }
   ],
   '2027-01-03': [
-    { kind:'lecture', title:'현대사 2~3교시 수강 및 판서 복습', min:25 },
-    { kind:'self',    title:'현대사 기출 10문제 풀이 및 오답 표시', min:15 }
+    { kind:'lecture', title:'일제 강점기 1~2교시', min:41 }
+  ],
+  '2027-01-04': [
+    { kind:'lecture', title:'일제 강점기 3교시', min:14 }
+  ],
+  '2027-01-05': [
+    { kind:'lecture', title:'현대사 1~3교시', min:51 }
+  ],
+  '2027-01-06': [
+    { kind:'self',    title:'졸업식 · 휴식 및 밀린 진도 보충', min:0 }
   ]
 };
 var SEED_SUBJECT = '한국사';
-/* v1.1.0(12-20) 시드로 넣은 옛 레코드 — 새 계획(v2)으로 교체한다 */
+/* v1.1.0(12-20) · v1.2.0 r1(12-25) 시드로 넣은 옛 레코드 — 이번 수정 계획(v3)으로 교체한다 */
 function isOldSeedId(id){
   var s = String(id || '');
-  return s.indexOf('seed_dl_') === 0 || s.indexOf('seed_ms_') === 0 || s.indexOf('seed_t_') === 0;
+  return s.indexOf('seed_dl_') === 0 || s.indexOf('seed_ms_') === 0 || s.indexOf('seed_t_') === 0
+      || s.indexOf('seedv2_dl_') === 0 || s.indexOf('seedv2_ms_') === 0 || s.indexOf('seedv2_t_') === 0;
 }
-/* 아직 v2가 적용되지 않았을 때만 1회 — 이미 `seedV2At` 이 있으면 아무것도 하지 않는다 */
-function applySeedV2(){
-  if(state.seedV2At) return false;
+/* 아직 v3가 적용되지 않았을 때만 1회 — 이미 `seedV3At` 이 있으면 아무것도 하지 않는다 */
+function applySeedV3(){
+  if(state.seedV3At) return false;
   var now = Date.now();
   /* 1) 시험 목표 — seed_goal_hanneung3(또는 이름에 한능검 3급)이 있으면 이름·날짜를 새 계획으로 업데이트 */
   var goals = state.goals || (state.goals = []);
@@ -1325,20 +1329,28 @@ function applySeedV2(){
     goals.push({ id:SEED_GOAL.id, name:SEED_GOAL.name, date:SEED_GOAL.date, updatedAt:now });
     state.goalsUpdatedAt = now;
   }
-  /* 2) 핵심 마감일 — 옛 시드(seed_dl_*)만 빼고 새 계획으로 교체, 사용자가 넣은 것은 보존 */
+  /* 2) 핵심 마감일 — 옛 시드(v1·v2)만 빼고 새 계획으로 교체, 사용자가 넣은 것은 보존.
+        다른 기기에서 이미 v3를 넣어 같은 id 가 있으면 그 항목(완료 표시 포함)을 그대로 둔다 */
   state.deadlines = (state.deadlines || []).filter(function(d){ return d && !isOldSeedId(d.id); });
+  var dlHave = {};
+  state.deadlines.forEach(function(d){ dlHave[d.id] = 1; });
   SEED_DEADLINES.forEach(function(d){
+    if(dlHave[d.id]) return;
     state.deadlines.push({ id:d.id, title:d.title, date:d.date, done:!!d.done, updatedAt:now });
   });
   state.deadlinesUpdatedAt = now;
-  /* 3) 단계별 학습 체크리스트 — 옛 시드(seed_ms_*)만 빼고 새 계획으로 교체 */
+  /* 3) 단계별 학습 체크리스트 — 옛 시드(v1·v2)만 빼고 새 계획으로 교체 (17단계) */
   state.milestones = (state.milestones || []).filter(function(m){ return m && !isOldSeedId(m.id); });
+  var msHave = {};
+  state.milestones.forEach(function(m){ msHave[m.id] = 1; });
   SEED_MILESTONES.forEach(function(p, i){
-    state.milestones.push({ id:'seedv2_ms_' + (i + 1), period:p[0], title:p[1], done:false, order:i + 1, updatedAt:now });
+    var id = 'seedv3_ms_' + (i + 1);
+    if(msHave[id]) return;
+    state.milestones.push({ id:id, period:p[0], title:p[1], done:false, order:i + 1, updatedAt:now });
   });
   state.milestonesUpdatedAt = now;
-  /* 4) 할 일 — 옛 시드(seed_t_20261220_*)는 지우고(삭제 표시를 남겨 다른 기기·시트에서도 되살아나지 않게),
-        12/25~1/3 날짜에는 아직 없는 항목만 새 계획으로 채운다 (사용자가 직접 넣은 할 일은 그대로 둔다) */
+  /* 4) 할 일 — 옛 시드(v1·v2)는 지우고(삭제 표시를 남겨 다른 기기·시트에서도 되살아나지 않게),
+        12/26~1/6 날짜에는 아직 없는 항목만 새 계획으로 채운다 (사용자가 직접 넣은 할 일은 그대로 둔다) */
   Object.keys(state.days).forEach(function(k){
     var day = state.days[k];
     if(!day || !day.tasks) return;
@@ -1352,14 +1364,17 @@ function applySeedV2(){
   });
   Object.keys(SEED_DAYS).forEach(function(k){
     var day = getDay(k, true);
-    var have = {};
-    day.tasks.forEach(function(t){ have[String(t && t.title || '').trim()] = 1; });
+    var haveId = {}, haveTitle = {};
+    day.tasks.forEach(function(t){
+      haveId[String(t && t.id || '')] = 1;
+      haveTitle[String(t && t.title || '').trim()] = 1;
+    });
     var added = false;
-    SEED_DAYS[k].forEach(function(x){
-      if(have[x.title]) return;
+    SEED_DAYS[k].forEach(function(x, i){
+      var id = 'seedv3_t_' + k.replace(/-/g, '') + '_' + (i + 1);
+      if(haveId[id] || haveTitle[x.title]) return;
       day.tasks.push({
-        id:'seedv2_t_' + k.replace(/-/g, '') + '_' + (day.tasks.length + 1),
-        subject:SEED_SUBJECT, title:x.title, min:x.min, kind:x.kind,
+        id:id, subject:SEED_SUBJECT, title:x.title, min:x.min, kind:x.kind,
         done:false, ord:taskOrd(day), updatedAt:now
       });
       added = true;
@@ -1367,8 +1382,9 @@ function applySeedV2(){
     if(added) day.updatedAt = now;
   });
   if(state.subjects.indexOf(SEED_SUBJECT) < 0){ state.subjects.push(SEED_SUBJECT); state.subjectsUpdatedAt = now; }
-  state.seedAt = state.seedAt || now;   /* 옛 앱(v1.1.0)이 다시 옛 시드를 넣지 않도록 */
-  state.seedV2At = now;
+  state.seedAt = state.seedAt || now;       /* 옛 앱(v1.1.0)이 다시 옛 시드를 넣지 않도록 */
+  state.seedV2At = state.seedV2At || now;   /* v2 시드(구버전 캐시)가 다시 덮어쓰지 않도록 */
+  state.seedV3At = now;
   return true;
 }
 
@@ -3175,7 +3191,8 @@ function pushLocal(){
         quizLogs: state.quizLogs,
         quizLogsUpdatedAt: ts(state.quizLogsUpdatedAt),
         seedAt: ts(state.seedAt),
-        seedV2At: ts(state.seedV2At)
+        seedV2At: ts(state.seedV2At),
+        seedV3At: ts(state.seedV3At)
       }
     });
   }catch(e){ return Promise.resolve(false); }
@@ -3291,14 +3308,19 @@ function mergeRemote(res){
     state.seedV2At = ts(s.seedV2At);
     changed++;
   }
+  /* v3 계획 채우기 표시 (12-26 수정 계획) */
+  if(ts(s.seedV3At) > ts(state.seedV3At)){
+    state.seedV3At = ts(s.seedV3At);
+    changed++;
+  }
   return changed;
 }
-/* 시트에서 받아 합친 뒤, 아직 v2 계획을 넣지 않았으면(시트에도 없으면) 1회 채운다 */
+/* 시트에서 받아 합친 뒤, 아직 v3 계획을 넣지 않았으면(시트에도 없으면) 1회 채운다 */
 function applyRemote(res){
   var changed = mergeRemote(res);
   var seeded = false;
-  if(!state.seedV2At && res && res.ok !== false){
-    seeded = applySeedV2();
+  if(!state.seedV3At && res && res.ok !== false){
+    seeded = applySeedV3();
     if(seeded) changed++;
   }
   return { changed: changed, seeded: seeded };
@@ -3770,7 +3792,7 @@ function exportJSON(){
     deadlines:state.deadlines, deadlinesUpdatedAt:ts(state.deadlinesUpdatedAt),
     milestones:state.milestones, milestonesUpdatedAt:ts(state.milestonesUpdatedAt),
     quizLogs:state.quizLogs, quizLogsUpdatedAt:ts(state.quizLogsUpdatedAt),
-    seedAt:ts(state.seedAt), seedV2At:ts(state.seedV2At),
+    seedAt:ts(state.seedAt), seedV2At:ts(state.seedV2At), seedV3At:ts(state.seedV3At),
     days:daysForSync()
   };
   try{
@@ -3800,7 +3822,7 @@ function importFile(file){
       deadlines:payload.deadlines, deadlinesUpdatedAt:payload.deadlinesUpdatedAt,
       milestones:payload.milestones, milestonesUpdatedAt:payload.milestonesUpdatedAt,
       quizLogs:payload.quizLogs, quizLogsUpdatedAt:payload.quizLogsUpdatedAt,
-      seedAt:payload.seedAt, seedV2At:payload.seedV2At } });
+      seedAt:payload.seedAt, seedV2At:payload.seedV2At, seedV3At:payload.seedV3At } });
     if(r.changed){ saveNow(); renderSyncState(); render(); scheduleSync(); toast('가져왔어요'); }
     else toast('새로 더할 기록이 없어요');
   };
@@ -4401,11 +4423,11 @@ function boot(){
   var c = cfgGet();
   /* 한능검 3급 계획 1회 채우기 — 시트가 없는 이 기기면 바로, 시트가 있으면 먼저 받아 보고(다른 기기에서 이미 채웠는지) 나서 */
   if(!c.url){
-    if(applySeedV2()) saveNow();   /* 첫 열기 — 한능검 새 계획(v2) 1회 채우기 */
+    if(applySeedV3()) saveNow();   /* 첫 열기 — 한능검 수정 계획(v3) 1회 채우기 */
   }
   render();
   if(c.url){
-    // 열 때 한 번 맞춘다 (보내고 → 받아서 병합 · 아직 v2가 없으면 그 뒤에 1회 채우기)
+    // 열 때 한 번 맞춘다 (보내고 → 받아서 병합 · 아직 v3가 없으면 그 뒤에 1회 채우기)
     syncNow(false);
   }
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
