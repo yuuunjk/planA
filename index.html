@@ -893,6 +893,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    planA · 스터디 플래너  v1.2.0
    - 이 기기(localStorage)에 먼저 저장하고, 구글 시트(Apps Script)로 여러 기기와 맞춘다.
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
+   - v1.2.0 r4 (12-28) : 12/28 할 일을 인강·자습 3줄로 분리 — `조선 전기(정치) 인강`(23분) · `조선 전기(정치) 복습`(0분) · `고려 기출pdf 10문제`(15분) — 시드 v5(`seedV5At` 1회)
    - v1.2.0 r3 (12-27) : 12/27 `고려 기출 10문제` → 12/28 이동 · 12/28 할 일 2건(`조선 전기 정치 인강+복습` 23분 · `고려 기출 10문제` 15분) — 시드 v4(`seedV4At` 1회)
    - v1.2.0 r2 (12-26) : 한능검 수정 계획(12/26~1/6 예열 · 1/7~2/13 본격 학습) 반영 — 시드 v3(`seedV3At` 1회, 옛 v1·v2 시드 교체)
    - v1.2.0 : 한능검 새 계획(시드 v2 · `seedV2At` 1회) + 할 일 인강/자습 구분(`kind`)과 시간 분리 집계
@@ -1003,7 +1004,7 @@ function blankState(){
            deadlines:[], deadlinesUpdatedAt:0,
            milestones:[], milestonesUpdatedAt:0,
            quizLogs:[], quizLogsUpdatedAt:0,
-           seedAt:0, seedV2At:0, seedV3At:0, seedV4At:0, days:{} };
+           seedAt:0, seedV2At:0, seedV3At:0, seedV4At:0, seedV5At:0, days:{} };
 }
 function normGoal(g){
   if(!g || typeof g !== 'object') return null;
@@ -1202,6 +1203,7 @@ function normState(o){
   st.seedV2At = ts(o.seedV2At);
   st.seedV3At = ts(o.seedV3At);
   st.seedV4At = ts(o.seedV4At);
+  st.seedV5At = ts(o.seedV5At);
   if(o.days && typeof o.days === 'object'){
     Object.keys(o.days).forEach(function(k){
       var d = normDay(o.days[k]);
@@ -1252,7 +1254,7 @@ var SEED_DEADLINES = [
    이미 v3가 들어간 기기의 seedv3_ms_3~17 과 짝이 맞도록 번호는 그대로 둔다 */
 var SEED_MILESTONES = [
   { id:'seedv3_ms_1',  period:'12/26',      title:'고려 기출 10문제' },
-  { id:'seedv3_ms_3',  period:'12/28',      title:'조선 전기 정치 인강+복습 · 고려 기출 10문제' },
+  { id:'seedv3_ms_3',  period:'12/28',      title:'조선 전기(정치) 인강·복습 · 고려 기출pdf 10문제' },
   { id:'seedv3_ms_4',  period:'12/29',      title:'조선 전기 외교·경제·사회·문화(24분)' },
   { id:'seedv3_ms_5',  period:'12/30',      title:'조선 후기 정치(24분)' },
   { id:'seedv3_ms_6',  period:'12/31',      title:'조선 후기 경제·사회·문화(31분)' },
@@ -1273,10 +1275,11 @@ var SEED_DAYS = {
   '2026-12-26': [
     { kind:'self',    title:'고려 기출 10문제', min:15 }
   ],
-  /* r3: 12/27 `고려 기출 10문제` 는 12/28 로 옮겼고, 12/28 두 번째 항목은 시드 v4 와 같은 id 를 쓴다 */
+  /* r4: 12/28 은 인강·자습 3줄로 나눈다 — id 는 시드 v5 이관분과 같은 id 를 쓴다 */
   '2026-12-28': [
-    { kind:'lecture', title:'조선 전기 정치 인강+복습', min:23 },
-    { kind:'self',    title:'고려 기출 10문제', min:15, id:'seedv4_t_20261228_2' }
+    { id:'seedv5_t_20261228_1', kind:'lecture', title:'조선 전기(정치) 인강', min:23 },
+    { id:'seedv5_t_20261228_2', kind:'self',    title:'조선 전기(정치) 복습', min:0 },
+    { id:'seedv5_t_20261228_3', kind:'self',    title:'고려 기출pdf 10문제', min:15 }
   ],
   '2026-12-29': [
     { kind:'lecture', title:'조선 전기 외교·경제·사회·문화', min:24 }
@@ -1421,29 +1424,34 @@ function applySeedV4(){
     if(removed){ d27.tasks = keep; d27.updatedAt = now; }
   }
 
-  /* 2) 12/28 — 조선 전기 정치 인강+복습(23분) + 고려 기출 10문제(15분) */
+  /* 2) 12/28 — 조선 전기 정치 인강+복습(23분) + 고려 기출 10문제(15분)
+        r4: 신규 기기는 SEED_DAYS 에서 이미 v5 3줄이 들어가 있으므로 그때는 건너뛴다 */
   var d28 = getDay('2026-12-28', true);
   d28.tasks = d28.tasks || [];
   d28.del = d28.del || {};
   var dayChanged = false;
-  var t1 = null;
-  d28.tasks.forEach(function(t){ if(!t1 && t && t.id === 'seedv3_t_20261228_1') t1 = t; });
-  if(t1){
-    if(t1.title !== SEED_V4_T1){ t1.title = SEED_V4_T1; t1.updatedAt = now; dayChanged = true; }
-  }else{
-    d28.tasks.push({ id:'seedv3_t_20261228_1', subject:SEED_SUBJECT, title:SEED_V4_T1, min:23, kind:'lecture',
-                     done:false, ord:taskOrd(d28), updatedAt:now });
-    dayChanged = true;
-  }
-  var haveMove = false;
-  d28.tasks.forEach(function(t){
-    if(!t) return;
-    if(t.id === 'seedv4_t_20261228_2' || String(t.title || '').trim() === '고려 기출 10문제') haveMove = true;
-  });
-  if(!haveMove){
-    d28.tasks.push({ id:'seedv4_t_20261228_2', subject:SEED_SUBJECT, title:'고려 기출 10문제', min:15, kind:'self',
-                     done:false, ord:taskOrd(d28), updatedAt:now });
-    dayChanged = true;
+  var hasV5 = false;
+  d28.tasks.forEach(function(t){ if(t && String(t.id || '').indexOf('seedv5_t_20261228_') === 0) hasV5 = true; });
+  if(!hasV5){
+    var t1 = null;
+    d28.tasks.forEach(function(t){ if(!t1 && t && t.id === 'seedv3_t_20261228_1') t1 = t; });
+    if(t1){
+      if(t1.title !== SEED_V4_T1){ t1.title = SEED_V4_T1; t1.updatedAt = now; dayChanged = true; }
+    }else{
+      d28.tasks.push({ id:'seedv3_t_20261228_1', subject:SEED_SUBJECT, title:SEED_V4_T1, min:23, kind:'lecture',
+                       done:false, ord:taskOrd(d28), updatedAt:now });
+      dayChanged = true;
+    }
+    var haveMove = false;
+    d28.tasks.forEach(function(t){
+      if(!t) return;
+      if(t.id === 'seedv4_t_20261228_2' || String(t.title || '').trim() === '고려 기출 10문제') haveMove = true;
+    });
+    if(!haveMove){
+      d28.tasks.push({ id:'seedv4_t_20261228_2', subject:SEED_SUBJECT, title:'고려 기출 10문제', min:15, kind:'self',
+                       done:false, ord:taskOrd(d28), updatedAt:now });
+      dayChanged = true;
+    }
   }
   if(dayChanged) d28.updatedAt = now;
 
@@ -1458,6 +1466,74 @@ function applySeedV4(){
   state.milestonesUpdatedAt = now;
 
   state.seedV4At = now;
+  return true;
+}
+
+/* ══════════════════════════════════════════════
+   시드 v5 (v1.2.0 r4 · 2026-12-28) — 12/28 할 일을 인강·자습 3줄로 나눈다
+   · 12/28 에 남아 있는 이전 시드 항목(seedv3_t_20261228_1 · seedv4_t_20261228_2)이
+     아직 안 했으면(done === false) 빼고 그 날짜 `del` 에 삭제 표시를 남긴다 — 이미 체크했으면 그대로 둔다.
+   · 12/28 에 아래 3줄을 순서대로 더한다(같은 id · 같은 제목이 이미 있으면 더하지 않는다).
+       1. 인강  조선 전기(정치) 인강    23분  seedv5_t_20261228_1
+       2. 자습  조선 전기(정치) 복습     0분  seedv5_t_20261228_2
+       3. 자습  고려 기출pdf 10문제     15분  seedv5_t_20261228_3
+   · 단계별 학습 12/28(seedv3_ms_3) → `조선 전기(정치) 인강·복습 · 고려 기출pdf 10문제`
+   · 사용자가 직접 추가·수정·완료한 다른 항목은 건드리지 않는다.
+   · `seedV5At` 이 한 번 찍히면 다시 넣지 않는다 — 다 지우거나 고쳐도 되살아나지 않는다.
+   ══════════════════════════════════════════════ */
+var SEED_V5_TASKS = [
+  { id:'seedv5_t_20261228_1', kind:'lecture', title:'조선 전기(정치) 인강', min:23 },
+  { id:'seedv5_t_20261228_2', kind:'self',    title:'조선 전기(정치) 복습', min:0 },
+  { id:'seedv5_t_20261228_3', kind:'self',    title:'고려 기출pdf 10문제', min:15 }
+];
+var SEED_V5_OLD_IDS = ['seedv3_t_20261228_1', 'seedv4_t_20261228_2'];
+var SEED_V5_MS3 = '조선 전기(정치) 인강·복습 · 고려 기출pdf 10문제';
+function applySeedV5(){
+  if(state.seedV5At) return false;
+  if(!state.seedV4At) applySeedV4();   /* v4 가 아직이면 먼저 채운 뒤 그 위에 v5 를 고친다 */
+  var now = Date.now();
+
+  var d28 = getDay('2026-12-28', true);
+  d28.tasks = d28.tasks || [];
+  d28.del = d28.del || {};
+
+  /* 1) 12/28 — 아직 안 한 이전 시드 항목(v3·v4)만 빼고 삭제 표시. 체크한 항목은 그대로 둔다 */
+  var keep = [], removed = false;
+  d28.tasks.forEach(function(t){
+    if(t && SEED_V5_OLD_IDS.indexOf(t.id) >= 0 && !t.done){ d28.del[t.id] = now; removed = true; }
+    else keep.push(t);
+  });
+  if(removed) d28.tasks = keep;
+
+  /* 2) 12/28 — 인강 1줄 + 자습 2줄 (같은 id · 같은 제목이 이미 있으면 더하지 않는다) */
+  var haveId = {}, haveTitle = {};
+  d28.tasks.forEach(function(t){
+    haveId[String(t && t.id || '')] = 1;
+    haveTitle[String(t && t.title || '').trim()] = 1;
+  });
+  var added = false;
+  SEED_V5_TASKS.forEach(function(x){
+    if(haveId[x.id] || haveTitle[x.title]) return;
+    d28.tasks.push({
+      id:x.id, subject:SEED_SUBJECT, title:x.title, min:x.min, kind:x.kind,
+      done:false, ord:taskOrd(d28), updatedAt:now
+    });
+    haveId[x.id] = 1; haveTitle[x.title] = 1;
+    added = true;
+  });
+  if(removed || added) d28.updatedAt = now;
+
+  /* 3) 단계별 학습 — 12/28(seedv3_ms_3) 제목을 새 3줄 내용으로 */
+  state.milestones = (state.milestones || []);
+  state.milestones.forEach(function(m){
+    if(m && m.id === 'seedv3_ms_3'){
+      m.title = SEED_V5_MS3;
+      m.updatedAt = now;
+    }
+  });
+  state.milestonesUpdatedAt = now;
+
+  state.seedV5At = now;
   return true;
 }
 
@@ -3266,7 +3342,8 @@ function pushLocal(){
         seedAt: ts(state.seedAt),
         seedV2At: ts(state.seedV2At),
         seedV3At: ts(state.seedV3At),
-        seedV4At: ts(state.seedV4At)
+        seedV4At: ts(state.seedV4At),
+        seedV5At: ts(state.seedV5At)
       }
     });
   }catch(e){ return Promise.resolve(false); }
@@ -3392,15 +3469,21 @@ function mergeRemote(res){
     state.seedV4At = ts(s.seedV4At);
     changed++;
   }
+  /* v5 계획 채우기 표시 (12-28 3줄 분리 · r4) */
+  if(ts(s.seedV5At) > ts(state.seedV5At)){
+    state.seedV5At = ts(s.seedV5At);
+    changed++;
+  }
   return changed;
 }
-/* 시트에서 받아 합친 뒤, 아직 v3·v4 계획을 넣지 않았으면(시트에도 없으면) 1회 채운다 */
+/* 시트에서 받아 합친 뒤, 아직 v3·v4·v5 계획을 넣지 않았으면(시트에도 없으면) 1회 채운다 */
 function applyRemote(res){
   var changed = mergeRemote(res);
   var seeded = false;
   if(res && res.ok !== false){
     if(!state.seedV3At && applySeedV3()){ seeded = true; changed++; }
     if(!state.seedV4At && applySeedV4()){ seeded = true; changed++; }   /* 안쪽에서 v3 가 아직이면 먼저 채운다 */
+    if(!state.seedV5At && applySeedV5()){ seeded = true; changed++; }   /* 안쪽에서 v4·v3 가 아직이면 먼저 채운다 */
   }
   return { changed: changed, seeded: seeded };
 }
@@ -3871,7 +3954,7 @@ function exportJSON(){
     deadlines:state.deadlines, deadlinesUpdatedAt:ts(state.deadlinesUpdatedAt),
     milestones:state.milestones, milestonesUpdatedAt:ts(state.milestonesUpdatedAt),
     quizLogs:state.quizLogs, quizLogsUpdatedAt:ts(state.quizLogsUpdatedAt),
-    seedAt:ts(state.seedAt), seedV2At:ts(state.seedV2At), seedV3At:ts(state.seedV3At), seedV4At:ts(state.seedV4At),
+    seedAt:ts(state.seedAt), seedV2At:ts(state.seedV2At), seedV3At:ts(state.seedV3At), seedV4At:ts(state.seedV4At), seedV5At:ts(state.seedV5At),
     days:daysForSync()
   };
   try{
@@ -3901,7 +3984,7 @@ function importFile(file){
       deadlines:payload.deadlines, deadlinesUpdatedAt:payload.deadlinesUpdatedAt,
       milestones:payload.milestones, milestonesUpdatedAt:payload.milestonesUpdatedAt,
       quizLogs:payload.quizLogs, quizLogsUpdatedAt:payload.quizLogsUpdatedAt,
-      seedAt:payload.seedAt, seedV2At:payload.seedV2At, seedV3At:payload.seedV3At, seedV4At:payload.seedV4At } });
+      seedAt:payload.seedAt, seedV2At:payload.seedV2At, seedV3At:payload.seedV3At, seedV4At:payload.seedV4At, seedV5At:payload.seedV5At } });
     if(r.changed){ saveNow(); renderSyncState(); render(); scheduleSync(); toast('가져왔어요'); }
     else toast('새로 더할 기록이 없어요');
   };
@@ -4504,11 +4587,12 @@ function boot(){
   if(!c.url){
     var s3 = applySeedV3();        /* 첫 열기 — 한능검 수정 계획(v3) 1회 채우기 */
     var s4 = applySeedV4();        /* r3 — 시드 v4 (12/27 → 12/28 이동) 1회 */
-    if(s3 || s4) saveNow();
+    var s5 = applySeedV5();        /* r4 — 시드 v5 (12/28 인강·자습 3줄 분리) 1회 */
+    if(s3 || s4 || s5) saveNow();
   }
   render();
   if(c.url){
-    // 열 때 한 번 맞춘다 (보내고 → 받아서 병합 · 아직 v3·v4가 없으면 그 뒤에 1회 채우기)
+    // 열 때 한 번 맞춘다 (보내고 → 받아서 병합 · 아직 v3·v4·v5가 없으면 그 뒤에 1회 채우기)
     syncNow(false);
   }
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
