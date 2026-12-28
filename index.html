@@ -625,6 +625,41 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
 .od-btn:hover{color:var(--ink)}
 .od-bar + .groups{margin-top:18px}
 
+/* ── 못한 공부 다른 날로 복사 (r6) — 오늘 목록은 그대로 두고 고른 날짜에 새 항목으로 복사 ── */
+.cpy-row{margin-top:6px;display:flex;justify-content:flex-end}
+.cpy-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:99px;
+  background:#FFFFFF;font-size:12.5px;letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
+.cpy-btn:hover{border-color:#D7DBD4;color:var(--ink)}
+.cp-list{margin-top:8px;display:flex;flex-direction:column}
+.cp-row{display:grid;grid-template-columns:22px auto minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:46px;
+  padding:5px 0;border-bottom:1px solid var(--line-2)}
+.cp-row:last-child{border-bottom:0}
+.cp-row .chk{width:16px;height:16px}
+.cp-row .cp-kc{pointer-events:none;cursor:default;height:20px;padding:0 5px 1px;font-size:11px}
+.cp-t{font-size:14px;letter-spacing:-.012em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-row:not(.on) .cp-t{color:var(--ink-3)}
+.cp-m{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.cp-lbl2{margin-top:18px}
+.cp-chips{display:flex;gap:7px;margin-top:9px}
+.cp-chip{height:31px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:#FFFFFF;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.cp-chip:hover{border-color:#D7DBD4;color:var(--ink)}
+.cp-chip.on{border-color:#B9C6BC;background:#FAFCFA;color:var(--slate);font-weight:700}
+.cp-chip .num{font-size:11px;color:var(--ink-3);margin-left:2px}
+.cp-chip.on .num{color:var(--slate)}
+.cp-date{margin-top:11px}
+.cp-date input{height:38px}
+.cp-note{margin-top:12px;font-size:11.5px;line-height:1.65;color:var(--ink-3);letter-spacing:-.005em;word-break:keep-all}
+.cp-note b{font-weight:700;color:var(--ink-2)}
+.cp-go[disabled]{opacity:.45;cursor:default}
+/* 수정 대화상자 안 — 이 공부 하나만 다른 날로 복사 */
+.dlg-copy{margin-top:17px;padding-top:14px;border-top:1px solid var(--line-2)}
+.dlg-copy-lbl{font-size:12px;color:var(--ink-2);letter-spacing:-.005em}
+.dlg-copy-lbl em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--ink-3);line-height:1.5}
+.dlg-copy-row{display:flex;align-items:center;gap:8px;margin-top:9px}
+.dlg-copy-row input{flex:1 1 auto;min-width:0;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#FFFFFF;font-size:13px;color:var(--ink);outline:0}
+.dlg-copy-row input:focus{border-color:#C3CBC1;box-shadow:0 0 0 3px rgba(111,136,120,.09)}
+.dlg-copy-row .btn{flex:none}
+
 /* 목표 화면 — 📊 전체 진척률 요약 바 */
 .ov{margin-top:22px;padding:16px 18px 15px;border:1px solid var(--line);border-radius:12px;
   background-color:#FFFFFF;background-image:var(--tex-all);background-size:800px 800px;background-repeat:repeat;background-blend-mode:multiply}
@@ -893,6 +928,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-he
    planA · 스터디 플래너  v1.2.0
    - 이 기기(localStorage)에 먼저 저장하고, 구글 시트(Apps Script)로 여러 기기와 맞춘다.
    - 받기는 JSONP, 보내기는 no-cors POST(text/plain) — 다른 앱들과 같은 방식.
+   - v1.2.0 r6 (12-29) : 오늘 못한 공부를 다른 날짜로 복사 — 오늘 탭 `📋 못한 공부 다른 날로 복사`(여러 개 선택 · 내일/모레/날짜 선택 · 중복 건너뛰기) + 수정 대화상자 `📅 다른 날로 복사` (원본은 오늘에 그대로)
    - v1.2.0 r5 (12-29) : 오늘·주간 체크박스 ↔ 인강/자습 배지 간격 확대(터치 오터치 방지) · 할 일 제목·배지 글씨 한 단계 크게 (.task .t 17.5px · .kc 12px/22px · 주간 .dt-t 14.5px · .dt-b .kc 11.5px)
    - v1.2.0 r4 (12-28) : 12/28 할 일을 인강·자습 3줄로 분리 — `조선 전기(정치) 인강`(23분) · `조선 전기(정치) 복습`(0분) · `고려 기출pdf 10문제`(15분) — 시드 v5(`seedV5At` 1회)
    - v1.2.0 r3 (12-27) : 12/27 `고려 기출 10문제` → 12/28 이동 · 12/28 할 일 2건(`조선 전기 정치 인강+복습` 23분 · `고려 기출 10문제` 15분) — 시드 v4(`seedV4At` 1회)
@@ -1653,6 +1689,7 @@ var mdQaDraft = ''; // 주간 날짜 모달의 바로 입력칸에 치던 한 �
 var weekDrafts = {};    // 주간 날짜 칸 바로 입력칸에 치던 한 줄 (날짜별 — 다시 그려도 남긴다)
 var weekMemoOpen = {};  // 주간 날짜 칸 '이 날의 메모' 펼침 여부 (날짜별)
 var dlg = null;          // { date, id }
+var copyDlg = null;      // { date, sel:{id:true}, target:'YYYY-MM-DD' } — 오늘 탭 '못한 공부 다른 날로 복사'
 var dlgTimer = null;
 var toastTimer = null;
 
@@ -2219,6 +2256,154 @@ function moveOverdue(){
   toast('밀린 학습 ' + list.length + '건을 오늘로 옮겼어요');
 }
 
+/* ── 못한 공부 다른 날로 복사 (v1.2.0 r6) ──────────────────────────────
+   · 오늘 목록의 미완료 할 일을 지우거나 옮기지 않고, 고른 날짜의 tasks 끝에 새 id로 복사한다.
+   · 복사본은 done:false · subject·title·min·kind 그대로. 같은 날짜에 같은 과목+제목이 이미 있으면 건너뛴다.
+   · 저장은 touch(day) → save() + scheduleSync(). */
+function copyKeyTask(t){
+  return subjName(t) + '\u0000' + String((t && t.title) || '').trim();
+}
+function copyItemsToDate(items, targetKey){
+  var out = { ok:false, copied:0, skipped:0, targetKey:targetKey };
+  if(!parseKey(targetKey) || !items || !items.length) return out;
+  out.ok = true;
+  var day = getDay(targetKey, true);
+  day.tasks = day.tasks || [];
+  day.del = day.del || {};
+  var have = {};
+  day.tasks.forEach(function(t){ if(t) have[copyKeyTask(t)] = true; });
+  var now = Date.now();
+  var added = false;
+  items.forEach(function(t){
+    var title = String((t && t.title) || '').trim();
+    if(!title) return;
+    var subject = String((t && t.subject) || '').trim().slice(0, 24);
+    var k = (subject || '기타') + '\u0000' + title;
+    if(have[k]){ out.skipped++; return; }
+    have[k] = true;
+    var min = (t.min === 0 || t.min) ? t.min : '';
+    day.tasks.push({
+      id: uid(), subject: subject, title: title, min: min,
+      kind: kindOf(t), done: false, ord: taskOrd(day), updatedAt: now
+    });
+    if(subject && state.subjects.indexOf(subject) < 0){
+      state.subjects.push(subject);
+      state.subjectsUpdatedAt = now;
+    }
+    out.copied++;
+    added = true;
+  });
+  if(added) touch(day);   /* save() + scheduleSync() */
+  return out;
+}
+function copyTasksToDate(srcDate, ids, targetKey){
+  var src = getDay(srcDate, false);
+  var want = {};
+  (ids || []).forEach(function(id){ want[id] = true; });
+  var items = src ? (src.tasks || []).filter(function(t){ return t && want[t.id]; }) : [];
+  return copyItemsToDate(items, targetKey);
+}
+function incompleteTasksOf(dateKey){
+  var d = getDay(dateKey, false);
+  if(!d) return [];
+  return (d.tasks || []).filter(function(t){ return t && !t.done; })
+    .slice().sort(function(a, b){ return ts(a.ord) - ts(b.ord); });
+}
+function openCopyDlg(){
+  var dt = curDate || todayKey();
+  var inc = incompleteTasksOf(dt);
+  if(!inc.length){ toast('못한 공부가 없어요'); return; }
+  var sel = {};
+  inc.forEach(function(t){ sel[t.id] = true; });
+  copyDlg = { date: dt, sel: sel, target: keyOf(addDays(parseKey(dt), 1)) };
+  drawCopyDlg();
+}
+function closeCopyDlg(){
+  copyDlg = null;
+  var el = document.getElementById('cpyVeil');
+  if(el) el.remove();
+}
+function copySelCount(){
+  if(!copyDlg) return 0;
+  return incompleteTasksOf(copyDlg.date).filter(function(t){ return copyDlg.sel[t.id]; }).length;
+}
+function copyChipHTML(off, label, d){
+  var k = keyOf(addDays(d, off));
+  var on = copyDlg && copyDlg.target === k;
+  return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="cpy-quick" data-off="' + off + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + ' <span class="num">' + mdText(k) + '</span></button>';
+}
+function copyDlgRowsHTML(dateKey){
+  if(!copyDlg) return '';
+  var inc = incompleteTasksOf(dateKey);
+  if(!inc.length) return '<div class="md-empty">못한 공부가 없어요.</div>';
+  return inc.map(function(t){
+    var on = !!copyDlg.sel[t.id];
+    var kk = kindOf(t);
+    return '<div class="cp-row' + (on ? ' on' : '') + '">'
+      + '<button class="chk' + (on ? ' on' : '') + '" type="button" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" data-act="cpy-check" data-id="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 복사 선택">' + CHK + '</button>'
+      + '<span class="kc cp-kc ' + kk + '">' + kindLabel(kk) + '</span>'
+      + '<span class="cp-t">' + esc(t.title) + '</span>'
+      + '<span class="cp-m num">' + (t.min ? esc(t.min) + '분' : '') + '</span>'
+      + '</div>';
+  }).join('');
+}
+function copyDlgHTML(){
+  if(!copyDlg) return '';
+  var d = parseKey(copyDlg.date);
+  if(!d) return '';
+  var dk = keyOf(d);
+  var inc = incompleteTasksOf(dk);
+  var n = copySelCount();
+  return '<div class="veil l2" id="cpyVeil"><div class="modal sm" role="dialog" aria-modal="true" aria-label="못한 공부 다른 날로 복사">'
+    + '<div class="md-h"><div><div class="d">못한 공부 다른 날로 복사</div><div class="s">' + fmtDate(d) + ' · 오늘 목록은 그대로 두고 복사해요</div></div>'
+    +   '<button class="md-x" data-act="cpy-close" aria-label="닫기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>'
+    + '<div class="md-rule"></div>'
+    + '<div class="md-body scroll">'
+    +   '<div class="md-lbl"><span>복사할 공부</span><span class="cp-cnt num">' + n + ' / ' + inc.length + ' 선택</span></div>'
+    +   '<div class="cp-list">' + copyDlgRowsHTML(dk) + '</div>'
+    +   '<div class="md-lbl cp-lbl2"><span>넣을 날짜</span><span class="cp-tgt num">' + esc(mdText(copyDlg.target)) + '</span></div>'
+    +   '<div class="cp-chips">' + copyChipHTML(1, '내일', d) + copyChipHTML(2, '모레', d) + '</div>'
+    +   '<label class="fld cp-date"><input id="cpyDate" type="date" value="' + esc(copyDlg.target) + '" aria-label="복사할 날짜"></label>'
+    +   '<p class="cp-note">복사한 공부는 그 날짜의 목록 맨 끝에 <b>안 한 상태</b>로 들어가요. 같은 과목·내용이 이미 있으면 건너뛰어요.</p>'
+    + '</div>'
+    + '<div class="md-rule"></div>'
+    + '<div class="md-f"><span class="sp"></span><button class="btn ghost" data-act="cpy-close">닫기</button>'
+    +   '<button class="btn primary cp-go" data-act="cpy-do"' + (n ? '' : ' disabled') + '>선택한 ' + n + '개 복사하기</button></div>'
+    + '</div></div>';
+}
+function drawCopyDlg(){
+  var old = document.getElementById('cpyVeil');
+  if(!copyDlg){ if(old) old.remove(); return; }
+  if(old){
+    var box = document.createElement('div');
+    box.innerHTML = copyDlgHTML();
+    if(box.firstElementChild) old.replaceWith(box.firstElementChild);
+  }else{
+    document.getElementById('layers').insertAdjacentHTML('beforeend', copyDlgHTML());
+  }
+}
+/* 날짜만 바뀔 때 칩·라벨·입력칸을 맞춘다 (목록 체크 상태는 그대로) */
+function setCopyTarget(k){
+  if(!copyDlg || !parseKey(k)) return;
+  copyDlg.target = k;
+  var box = document.getElementById('cpyVeil');
+  if(!box) return;
+  var d = parseKey(copyDlg.date);
+  box.querySelectorAll('.cp-chip').forEach(function(b){
+    var on = keyOf(addDays(d, parseInt(b.dataset.off, 10) || 1)) === k;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  var lab = box.querySelector('.cp-tgt');
+  if(lab) lab.textContent = mdText(k);
+  var din = document.getElementById('cpyDate');
+  if(din && din.value !== k) din.value = k;
+}
+
+/* 오늘 탭 — 미완료가 1건 이상일 때만 보이는 조용한 복사 버튼 (r6) */
+function copyRowHTML(){
+  return '<div class="cpy-row"><button class="cpy-btn" type="button" data-act="cpy-open" title="이 날 목록은 그대로 두고, 다른 날짜에 복사해요">📋 못한 공부 다른 날로 복사</button></div>';
+}
 function todayHTML(){
   var day = getDay(curDate, false) || { date:curDate, tasks:[], memo:'', memoUpdatedAt:0, studyMin:0, studyUpdatedAt:0, del:{}, updatedAt:0 };
   var gs = grouped(day);
@@ -2226,6 +2411,7 @@ function todayHTML(){
   var isToday = curDate === todayKey();
   var d = parseKey(curDate);
   var od = isToday ? overdueTasks(curDate) : [];
+  var inc = day.tasks.filter(function(t){ return t && !t.done; }).length;
 
   var list = '';
   if(!day.tasks.length){
@@ -2258,6 +2444,7 @@ function todayHTML(){
   +     (od.length ? '<div class="od-bar"><span>지난 날 미완료 <b class="num">' + od.length + '</b>건</span>'
   +       '<button class="od-btn" data-act="move-overdue">밀린 학습 ' + od.length + '건 오늘로 옮기기</button></div>' : '')
   +     list
+  +     (inc ? copyRowHTML() : '')
   +     quickAddHTML(day)
   +   '</section>'
   +   '<aside class="col-side">'
@@ -2310,6 +2497,19 @@ function refreshToday(){
   /* 순공시간 = 체크한 항목의 시간 자동 합산 — 체크/해제 즉시 갱신 */
   var sb = document.getElementById('studyBig'); if(sb) sb.innerHTML = studyBigInner(studyOf(day));
   var ss = document.getElementById('studySplit'); if(ss) ss.innerHTML = studySplitInner(studySplitOf(day));
+  /* r6: 미완료가 0건이면 '못한 공부 다른 날로 복사' 버튼을 숨기고, 생기면 다시 보이게 */
+  var incNow = day.tasks.filter(function(t){ return t && !t.done; }).length;
+  var cpyRow = m.querySelector('.cpy-row');
+  if(incNow && !cpyRow){
+    var qaEl = m.querySelector('.qa');
+    if(qaEl){
+      var tmp = document.createElement('div');
+      tmp.innerHTML = copyRowHTML();
+      if(tmp.firstElementChild) qaEl.parentNode.insertBefore(tmp.firstElementChild, qaEl);
+    }
+  }else if(!incNow && cpyRow){
+    cpyRow.remove();
+  }
 }
 
 /* ── 바로 입력칸 : 적으면 알아서 들어가고, 빈 칸만 건드리면 저장하지 않는다 ──
@@ -3103,6 +3303,11 @@ function taskDlgHTML(){
     +   chips
     +   '<label class="fld"><span>공부 내용</span><input id="fTitle" type="text" maxlength="80" placeholder="예: 1·2단원 요약 노트 정리" value="' + esc(task ? task.title : '') + '"></label>'
     +   '<label class="fld"><span>소요시간 <em>선택</em></span><span class="unit"><input id="fMin" type="number" min="1" max="600" inputmode="numeric" placeholder="40" value="' + (task && task.min ? esc(task.min) : '') + '"><i>분</i></span></label>'
+    +   (task ? '<div class="dlg-copy">'
+    +       '<div class="dlg-copy-lbl">📅 다른 날로 복사<em>이 공부는 그대로 두고, 고른 날짜에 하나 더 복사해요</em></div>'
+    +       '<div class="dlg-copy-row"><input id="dlgCopyDate" type="date" value="' + esc(keyOf(addDays(d, 1))) + '" aria-label="복사할 날짜">'
+    +       '<button type="button" class="btn ghost" data-act="dlg-copy">복사</button></div>'
+    +     '</div>' : '')
     + '</form>'
     + '<div class="md-rule"></div>'
     + '<div class="md-f">' + (task ? '<button class="btn danger" data-act="dlg-del">삭제</button>' : '')
@@ -4008,6 +4213,7 @@ document.addEventListener('click', function(e){
     // 바깥을 눌러 모달 닫기 (대화상자는 내용 클릭과 구분)
     if(e.target.id === 'veil') closeModal();
     if(e.target.id === 'dlgVeil') closeDlg();
+    if(e.target.id === 'cpyVeil') closeCopyDlg();
     return;
   }
   var act = el.dataset.act;
@@ -4031,6 +4237,40 @@ document.addEventListener('click', function(e){
     return;
   }
   if(act === 'move-overdue'){ moveOverdue(); return; }
+
+  /* ── v1.2.0 r6 : 못한 공부 다른 날로 복사 (원본은 오늘에 그대로) ── */
+  if(act === 'cpy-open'){ openCopyDlg(); return; }
+  if(act === 'cpy-close'){ closeCopyDlg(); return; }
+  if(act === 'cpy-check'){
+    if(!copyDlg) return;
+    var cdin = document.getElementById('cpyDate');
+    if(cdin && parseKey(cdin.value)) copyDlg.target = cdin.value;
+    copyDlg.sel[id] = !copyDlg.sel[id];
+    drawCopyDlg();
+    return;
+  }
+  if(act === 'cpy-quick'){
+    if(!copyDlg) return;
+    var coff = parseInt(el.dataset.off, 10) || 1;
+    setCopyTarget(keyOf(addDays(parseKey(copyDlg.date), coff)));
+    return;
+  }
+  if(act === 'cpy-do'){
+    if(!copyDlg) return;
+    var cdi = document.getElementById('cpyDate');
+    var cgt = (cdi && cdi.value) || copyDlg.target;
+    if(!parseKey(cgt)){ toast('복사할 날짜를 골라 주세요'); return; }
+    var cids = incompleteTasksOf(copyDlg.date).filter(function(t){ return copyDlg.sel[t.id]; }).map(function(t){ return t.id; });
+    if(!cids.length){ toast('복사할 공부를 골라 주세요'); return; }
+    var cres = copyTasksToDate(copyDlg.date, cids, cgt);
+    closeCopyDlg();
+    if(!cres.copied && cres.skipped) toast(mdText(cgt) + '에 이미 같은 공부가 있어요');
+    else if(cres.copied && cres.skipped) toast(cres.copied + '개 복사 · 같은 공부 ' + cres.skipped + '개는 건너뛰었어요');
+    else if(cres.copied) toast(cres.copied + '개를 ' + mdText(cgt) + '에 복사했어요');
+    if(view === 'today'){ qaStash(); render(); }
+    else if(view === 'week'){ refreshWeekCell(cgt); refreshWeekSummary(); }
+    return;
+  }
   if(act === 'qz-add'){ qzAdd(); return; }
   if(act === 'qz-filter'){ quizFilter = (el.dataset.f === 'todo') ? 'todo' : 'all'; refreshQuiz(); return; }
   if(act === 'qz-review'){
@@ -4205,6 +4445,32 @@ document.addEventListener('click', function(e){
 
   if(act === 'dlg-close'){ closeDlg(); return; }
   if(act === 'dlg-save'){ saveDlg(); return; }
+  if(act === 'dlg-copy'){
+    /* 수정 대화상자 안 — 이 공부 하나만 다른 날로 복사 (원본·화면의 다른 필드는 그대로) */
+    if(!dlg) return;
+    var csrc = getDay(dlg.date, false);
+    var corig = null;
+    if(csrc && dlg.id) csrc.tasks.forEach(function(t){ if(t.id === dlg.id) corig = t; });
+    if(!corig) return;
+    var cfT = document.getElementById('fTitle');
+    var cfS = document.getElementById('fSubj');
+    var cfM = document.getElementById('fMin');
+    var cTitle = ((cfT && cfT.value) || '').trim();
+    if(!cTitle){ toast('공부 내용을 넣어 주세요'); if(cfT) cfT.focus(); return; }
+    var cSubj = ((cfS && cfS.value) || '').trim().slice(0, 24);
+    var cMinRaw = cfM ? parseInt(cfM.value, 10) : NaN;
+    var cMin = (isFinite(cMinRaw) && cMinRaw > 0) ? Math.min(cMinRaw, 600) : '';
+    var cDateEl = document.getElementById('dlgCopyDate');
+    var cTarget = cDateEl ? cDateEl.value : '';
+    if(!parseKey(cTarget)){ toast('복사할 날짜를 골라 주세요'); return; }
+    var cres2 = copyItemsToDate([{ subject:cSubj, title:cTitle, min:cMin, kind:kindOf(corig) }], cTarget);
+    if(!cres2.copied && cres2.skipped) toast(mdText(cTarget) + '에 이미 같은 공부가 있어요');
+    else if(cres2.copied) toast(mdText(cTarget) + '에 복사했어요 · 이 공부는 그대로예요');
+    if(view === 'today'){ if(cTarget === curDate){ qaStash(); render(); } }
+    else if(view === 'week'){ refreshWeekCell(cTarget); refreshWeekSummary(); }
+    if(modalDate && cTarget === modalDate) refreshModalTasks();
+    return;
+  }
   if(act === 'dlg-del'){
     if(dlg){
       var dk = dlg.date, did = dlg.id;
@@ -4290,6 +4556,7 @@ document.addEventListener('submit', function(e){
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
     if(dlg){ closeDlg(); return; }
+    if(copyDlg){ closeCopyDlg(); return; }
     if(modalDate){ closeModal(); return; }
   }
   /* 주간 날짜 칸 바로 입력칸 : Enter 로 그 자리에서 추가 (한글 조합 중 Enter는 넘긴다) */
@@ -4542,6 +4809,7 @@ document.addEventListener('change', function(e){
   var t = e.target;
   if(!t || !t.id) return;
   if(t.id === 'dlDate'){ syncDlDateF(); return; }
+  if(t.id === 'cpyDate'){ if(copyDlg && parseKey(t.value)) setCopyTarget(t.value); return; }
   if(t.id === 'syncUrl' || t.id === 'syncKey'){
     var url = document.getElementById('syncUrl');
     var key = document.getElementById('syncKey');
